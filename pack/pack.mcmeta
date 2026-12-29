@@ -1,0 +1,13 @@
+{
+  "pack": {
+    "description": "BowSmith 0.9.1  •  Crystals & Templates",
+    "min_format": [
+      84,
+      0
+    ],
+    "max_format": [
+      104,
+      99
+    ]
+  }
+}

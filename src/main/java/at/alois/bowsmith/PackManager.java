@@ -1,0 +1,100 @@
+package at.alois.bowsmith;
+
+import java.io.IOException;
+import java.net.URI;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.*;
+import java.util.*;
+import net.kyori.adventure.resource.*;
+import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.entity.Player;
+import org.bukkit.event.*;
+import org.bukkit.event.player.*;
+import static net.kyori.adventure.text.Component.text;
+
+final class PackManager implements Listener {
+    static final UUID ID=UUID.fromString("6d43b18b-6249-43a7-b2a2-398f484037b2");
+    enum Mode { DISABLED, OPTIONAL, REQUIRED }
+    private final BowSmith plugin;
+    private final Set<UUID> recent=new HashSet<>();
+    private final String bundled;
+    ResourcePackRequest request;
+
+    PackManager(BowSmith plugin){
+        this.plugin=plugin;
+        String hash="";
+        try(var in=plugin.getResource("pack.sha1")){
+            if(in!=null)hash=new String(in.readAllBytes(),StandardCharsets.UTF_8).trim();
+        }catch(IOException ex){plugin.getLogger().warning("Cannot read bundled resource pack checksum.");}
+        bundled=hash;
+        appendDefaults();
+        refresh();
+    }
+    private void appendDefaults(){
+        Path file=plugin.getDataFolder().toPath().resolve("config.yml");
+        if(!Files.isRegularFile(file))return;
+        try{
+            var config=new YamlConfiguration();
+            config.load(file.toFile());
+            if(config.contains("resource-pack"))return;
+            try(var in=plugin.getResource("config.yml")){
+                if(in==null)return;
+                String defaults=new String(in.readAllBytes(),StandardCharsets.UTF_8);
+                int start=defaults.indexOf("# DISABLED =");
+                if(start<0)return;
+                Files.writeString(file,"\n\n"+defaults.substring(start),StandardOpenOption.APPEND);
+                plugin.reloadConfig();
+            }
+        }catch(Exception ex){plugin.getLogger().warning("Could not add resource-pack section. Check config.yml.");}
+    }
+    void refresh(){
+        var c=plugin.getConfig();
+        request=null;
+        recent.clear();
+        try{
+            Mode mode=Mode.valueOf(c.getString("resource-pack.mode","OPTIONAL").trim().toUpperCase(Locale.ROOT));
+            if(mode==Mode.DISABLED)return;
+            String url=c.getString("resource-pack.url","").trim();
+            if(url.isEmpty()){
+                plugin.getLogger().warning("Pack delivery inactive: set resource-pack.url and run /bow reload. Manual installation still works.");
+                return;
+            }
+            URI uri=URI.create(url);
+            if(uri.getHost()==null || uri.getRawUserInfo()!=null || uri.getFragment()!=null ||
+               !Set.of("http","https").contains(uri.getScheme().toLowerCase(Locale.ROOT)))throw new IllegalArgumentException();
+            String hash=c.getString("resource-pack.sha1","auto").trim().toLowerCase(Locale.ROOT);
+            if(hash.equals("auto"))hash=bundled;
+            if(!hash.matches("[a-f0-9]{40}"))throw new IllegalArgumentException();
+            request=ResourcePackRequest.resourcePackRequest()
+                .packs(ResourcePackInfo.resourcePackInfo(ID,uri,hash))
+                .replace(false).required(mode==Mode.REQUIRED)
+                .prompt(text(c.getString("resource-pack.prompt","Enable BowSmith textures?"))).build();
+        }catch(IllegalArgumentException ex){
+            plugin.getLogger().warning("Invalid resource-pack mode, URL or SHA-1. Delivery is inactive until corrected.");
+        }
+    }
+    @EventHandler public void join(PlayerJoinEvent event){send(event.getPlayer(),false);}
+    void send(Player p,boolean manual){
+        if(request==null){
+            if(manual)p.sendMessage("Server pack delivery is inactive. Ask the server owner for the BowSmith resource pack.");
+            return;
+        }
+        UUID id=p.getUniqueId();
+        if(manual && !recent.add(id)){p.sendMessage("Please wait a few seconds before retrying.");return;}
+        if(manual)plugin.getServer().getScheduler().runTaskLater(plugin,()->recent.remove(id),100L);
+        p.sendResourcePacks(request);
+    }
+    @EventHandler public void status(PlayerResourcePackStatusEvent e){
+        if(request==null || !ID.equals(e.getID()))return;
+        switch(e.getStatus()){
+            case DECLINED -> {
+                if(!request.required())e.getPlayer().sendMessage("BowSmith textures are off. Set Server Resource Packs to Prompt or Enabled, then use /bow pack.");
+            }
+            case FAILED_DOWNLOAD,FAILED_RELOAD,INVALID_URL -> {
+                e.getPlayer().sendMessage("BowSmith textures could not load. Retry with /bow pack.");
+                plugin.getLogger().warning("BowSmith resource pack: "+e.getStatus()+" for "+e.getPlayer().getName()+". Check the download URL and SHA-1.");
+            }
+            default -> {}
+        }
+    }
+}

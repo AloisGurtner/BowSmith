@@ -1,0 +1,19 @@
+{
+  "providers": [
+    {
+      "type": "space",
+      "advances": {
+        "": -5
+      }
+    },
+    {
+      "type": "bitmap",
+      "file": "bowsmith:font/table.png",
+      "height": 71,
+      "ascent": 10,
+      "chars": [
+        ""
+      ]
+    }
+  ]
+}

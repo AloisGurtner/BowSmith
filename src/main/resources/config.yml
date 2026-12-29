@@ -1,0 +1,35 @@
+# BowSmith 0.9.1
+# target = percent chance of at least one find over the listed number of rolls.
+# rolls = estimated eligible chests and vault unlocks in one typical structure.
+# Each chest rolls independently. Actual structure sizes vary.
+# Optional percent overrides the per-chest rate, e.g. hourglass: {percent: 100}
+# /bow reload applies edits. /bow debug shows the effective rate.
+treasure:
+  tidal_wave: {target: 24, rolls: 1}
+  shatter: {target: 29, rolls: 2}
+  hourglass: {target: 38, rolls: 4}
+  curse: {target: 51, rolls: 2}
+  frostbite: {target: 47, rolls: 1}
+  piercing: {target: 34, rolls: 1}
+  siege: {target: 65, rolls: 5}
+  ricochet: {target: 28, rolls: 3}
+  silence: {target: 58, rolls: 12}
+  gust: {target: 44, rolls: 7}
+  seeker: {target: 54, rolls: 4}
+  phase: {target: 21, rolls: 1}
+  soul_harvest: {target: 46, rolls: 4}
+  gilded: {target: 49, rolls: 4}
+  levitation: {target: 53, rolls: 4}
+  heavy_impact: {target: 62, rolls: 2}
+  sonic: {target: 30, rolls: 12}
+  soul_reaper: {target: 32, rolls: 4}
+  void_walker: {target: 35, rolls: 4}
+
+# DISABLED = manual only, OPTIONAL = allow declining, REQUIRED = enforce on join.
+# Provide a direct HTTP(S) download of the resource ZIP, not the project ZIP.
+# auto uses the checksum of the matching official BowSmith build.
+resource-pack:
+  mode: OPTIONAL
+  url: ""
+  sha1: auto
+  prompt: "Enable BowSmith textures for bows, crystals and the Fletching Table?"

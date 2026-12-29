@@ -1,0 +1,146 @@
+{
+  "model": {
+    "type": "minecraft:select",
+    "property": "minecraft:custom_model_data",
+    "index": 0,
+    "cases": [
+      {
+        "when": "bowsmith:curse",
+        "model": {
+          "type": "minecraft:model",
+          "model": "bowsmith:item/curse"
+        }
+      },
+      {
+        "when": "bowsmith:frostbite",
+        "model": {
+          "type": "minecraft:model",
+          "model": "bowsmith:item/frostbite"
+        }
+      },
+      {
+        "when": "bowsmith:gilded",
+        "model": {
+          "type": "minecraft:model",
+          "model": "bowsmith:item/gilded"
+        }
+      },
+      {
+        "when": "bowsmith:gust",
+        "model": {
+          "type": "minecraft:model",
+          "model": "bowsmith:item/gust"
+        }
+      },
+      {
+        "when": "bowsmith:heavy_impact",
+        "model": {
+          "type": "minecraft:model",
+          "model": "bowsmith:item/heavy_impact"
+        }
+      },
+      {
+        "when": "bowsmith:hourglass",
+        "model": {
+          "type": "minecraft:model",
+          "model": "bowsmith:item/hourglass"
+        }
+      },
+      {
+        "when": "bowsmith:levitation",
+        "model": {
+          "type": "minecraft:model",
+          "model": "bowsmith:item/levitation"
+        }
+      },
+      {
+        "when": "bowsmith:phase",
+        "model": {
+          "type": "minecraft:model",
+          "model": "bowsmith:item/phase"
+        }
+      },
+      {
+        "when": "bowsmith:piercing",
+        "model": {
+          "type": "minecraft:model",
+          "model": "bowsmith:item/piercing"
+        }
+      },
+      {
+        "when": "bowsmith:ricochet",
+        "model": {
+          "type": "minecraft:model",
+          "model": "bowsmith:item/ricochet"
+        }
+      },
+      {
+        "when": "bowsmith:seeker",
+        "model": {
+          "type": "minecraft:model",
+          "model": "bowsmith:item/seeker"
+        }
+      },
+      {
+        "when": "bowsmith:shatter",
+        "model": {
+          "type": "minecraft:model",
+          "model": "bowsmith:item/shatter"
+        }
+      },
+      {
+        "when": "bowsmith:siege",
+        "model": {
+          "type": "minecraft:model",
+          "model": "bowsmith:item/siege"
+        }
+      },
+      {
+        "when": "bowsmith:silence",
+        "model": {
+          "type": "minecraft:model",
+          "model": "bowsmith:item/silence"
+        }
+      },
+      {
+        "when": "bowsmith:sonic",
+        "model": {
+          "type": "minecraft:model",
+          "model": "bowsmith:item/sonic"
+        }
+      },
+      {
+        "when": "bowsmith:soul_harvest",
+        "model": {
+          "type": "minecraft:model",
+          "model": "bowsmith:item/soul_harvest"
+        }
+      },
+      {
+        "when": "bowsmith:soul_reaper",
+        "model": {
+          "type": "minecraft:model",
+          "model": "bowsmith:item/soul_reaper"
+        }
+      },
+      {
+        "when": "bowsmith:tidal_wave",
+        "model": {
+          "type": "minecraft:model",
+          "model": "bowsmith:item/tidal_wave"
+        }
+      },
+      {
+        "when": "bowsmith:void_walker",
+        "model": {
+          "type": "minecraft:model",
+          "model": "bowsmith:item/void_walker"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "minecraft:item/netherite_upgrade_smithing_template"
+    }
+  }
+}
