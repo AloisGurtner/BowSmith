@@ -1,8 +1,0 @@
-{
-  "tidal_wave": {
-    "subtitle": "subtitles.entity.generic.splash",
-    "sounds": [
-      "minecraft:liquid/splash"
-    ]
-  }
-}
