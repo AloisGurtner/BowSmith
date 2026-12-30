@@ -40,10 +40,24 @@
         }
       },
       {
+        "when": "bowsmith:hook",
+        "model": {
+          "type": "minecraft:model",
+          "model": "bowsmith:item/hook"
+        }
+      },
+      {
         "when": "bowsmith:hourglass",
         "model": {
           "type": "minecraft:model",
           "model": "bowsmith:item/hourglass"
+        }
+      },
+      {
+        "when": "bowsmith:ironclad",
+        "model": {
+          "type": "minecraft:model",
+          "model": "bowsmith:item/ironclad"
         }
       },
       {
@@ -93,6 +107,13 @@
         "model": {
           "type": "minecraft:model",
           "model": "bowsmith:item/siege"
+        }
+      },
+      {
+        "when": "bowsmith:signal_fire",
+        "model": {
+          "type": "minecraft:model",
+          "model": "bowsmith:item/signal_fire"
         }
       },
       {

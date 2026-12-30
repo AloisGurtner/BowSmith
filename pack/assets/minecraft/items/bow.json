@@ -1,0 +1,810 @@
+{
+  "model": {
+    "type": "minecraft:composite",
+    "models": [
+      {
+        "type": "minecraft:condition",
+        "property": "minecraft:using_item",
+        "on_false": {
+          "type": "minecraft:model",
+          "model": "minecraft:item/bow"
+        },
+        "on_true": {
+          "type": "minecraft:range_dispatch",
+          "property": "minecraft:use_duration",
+          "scale": 0.05,
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "minecraft:item/bow_pulling_0"
+          },
+          "entries": [
+            {
+              "threshold": 0.65,
+              "model": {
+                "type": "minecraft:model",
+                "model": "minecraft:item/bow_pulling_1"
+              }
+            },
+            {
+              "threshold": 0.9,
+              "model": {
+                "type": "minecraft:model",
+                "model": "minecraft:item/bow_pulling_2"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "type": "minecraft:select",
+        "property": "minecraft:custom_model_data",
+        "index": 0,
+        "cases": [
+          {
+            "when": "bowsmith:trims",
+            "model": {
+              "type": "minecraft:composite",
+              "models": [
+                {
+                  "type": "minecraft:select",
+                  "property": "minecraft:custom_model_data",
+                  "index": 1,
+                  "cases": [
+                    {
+                      "when": "tidal_wave",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "bowsmith:item/trims/upper_tidal_wave"
+                      }
+                    },
+                    {
+                      "when": "shatter",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "bowsmith:item/trims/upper_shatter"
+                      }
+                    },
+                    {
+                      "when": "hourglass",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "bowsmith:item/trims/upper_hourglass"
+                      }
+                    },
+                    {
+                      "when": "curse",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "bowsmith:item/trims/upper_curse"
+                      }
+                    },
+                    {
+                      "when": "frostbite",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "bowsmith:item/trims/upper_frostbite"
+                      }
+                    },
+                    {
+                      "when": "piercing",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "bowsmith:item/trims/upper_piercing"
+                      }
+                    },
+                    {
+                      "when": "siege",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "bowsmith:item/trims/upper_siege"
+                      }
+                    },
+                    {
+                      "when": "ricochet",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "bowsmith:item/trims/upper_ricochet"
+                      }
+                    },
+                    {
+                      "when": "silence",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "bowsmith:item/trims/upper_silence"
+                      }
+                    },
+                    {
+                      "when": "gust",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "bowsmith:item/trims/upper_gust"
+                      }
+                    },
+                    {
+                      "when": "seeker",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "bowsmith:item/trims/upper_seeker"
+                      }
+                    },
+                    {
+                      "when": "phase",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "bowsmith:item/trims/upper_phase"
+                      }
+                    },
+                    {
+                      "when": "soul_harvest",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "bowsmith:item/trims/upper_soul_harvest"
+                      }
+                    },
+                    {
+                      "when": "gilded",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "bowsmith:item/trims/upper_gilded"
+                      }
+                    },
+                    {
+                      "when": "levitation",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "bowsmith:item/trims/upper_levitation"
+                      }
+                    },
+                    {
+                      "when": "heavy_impact",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "bowsmith:item/trims/upper_heavy_impact"
+                      }
+                    },
+                    {
+                      "when": "hook",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "bowsmith:item/trims/upper_hook"
+                      }
+                    },
+                    {
+                      "when": "signal_fire",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "bowsmith:item/trims/upper_signal_fire"
+                      }
+                    },
+                    {
+                      "when": "ironclad",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "bowsmith:item/trims/upper_ironclad"
+                      }
+                    },
+                    {
+                      "when": "sonic",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "bowsmith:item/trims/upper_sonic"
+                      }
+                    },
+                    {
+                      "when": "soul_reaper",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "bowsmith:item/trims/upper_soul_reaper"
+                      }
+                    },
+                    {
+                      "when": "void_walker",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "bowsmith:item/trims/upper_void_walker"
+                      }
+                    }
+                  ],
+                  "fallback": {
+                    "type": "minecraft:empty"
+                  }
+                },
+                {
+                  "type": "minecraft:select",
+                  "property": "minecraft:custom_model_data",
+                  "index": 2,
+                  "cases": [
+                    {
+                      "when": "tidal_wave",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "bowsmith:item/trims/lower_tidal_wave"
+                      }
+                    },
+                    {
+                      "when": "shatter",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "bowsmith:item/trims/lower_shatter"
+                      }
+                    },
+                    {
+                      "when": "hourglass",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "bowsmith:item/trims/lower_hourglass"
+                      }
+                    },
+                    {
+                      "when": "curse",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "bowsmith:item/trims/lower_curse"
+                      }
+                    },
+                    {
+                      "when": "frostbite",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "bowsmith:item/trims/lower_frostbite"
+                      }
+                    },
+                    {
+                      "when": "piercing",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "bowsmith:item/trims/lower_piercing"
+                      }
+                    },
+                    {
+                      "when": "siege",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "bowsmith:item/trims/lower_siege"
+                      }
+                    },
+                    {
+                      "when": "ricochet",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "bowsmith:item/trims/lower_ricochet"
+                      }
+                    },
+                    {
+                      "when": "silence",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "bowsmith:item/trims/lower_silence"
+                      }
+                    },
+                    {
+                      "when": "gust",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "bowsmith:item/trims/lower_gust"
+                      }
+                    },
+                    {
+                      "when": "seeker",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "bowsmith:item/trims/lower_seeker"
+                      }
+                    },
+                    {
+                      "when": "phase",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "bowsmith:item/trims/lower_phase"
+                      }
+                    },
+                    {
+                      "when": "soul_harvest",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "bowsmith:item/trims/lower_soul_harvest"
+                      }
+                    },
+                    {
+                      "when": "gilded",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "bowsmith:item/trims/lower_gilded"
+                      }
+                    },
+                    {
+                      "when": "levitation",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "bowsmith:item/trims/lower_levitation"
+                      }
+                    },
+                    {
+                      "when": "heavy_impact",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "bowsmith:item/trims/lower_heavy_impact"
+                      }
+                    },
+                    {
+                      "when": "hook",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "bowsmith:item/trims/lower_hook"
+                      }
+                    },
+                    {
+                      "when": "signal_fire",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "bowsmith:item/trims/lower_signal_fire"
+                      }
+                    },
+                    {
+                      "when": "ironclad",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "bowsmith:item/trims/lower_ironclad"
+                      }
+                    },
+                    {
+                      "when": "sonic",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "bowsmith:item/trims/lower_sonic"
+                      }
+                    },
+                    {
+                      "when": "soul_reaper",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "bowsmith:item/trims/lower_soul_reaper"
+                      }
+                    },
+                    {
+                      "when": "void_walker",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "bowsmith:item/trims/lower_void_walker"
+                      }
+                    }
+                  ],
+                  "fallback": {
+                    "type": "minecraft:empty"
+                  }
+                },
+                {
+                  "type": "minecraft:condition",
+                  "property": "minecraft:using_item",
+                  "on_false": {
+                    "type": "minecraft:select",
+                    "property": "minecraft:custom_model_data",
+                    "index": 3,
+                    "cases": [
+                      {
+                        "when": "ruby",
+                        "model": {
+                          "type": "minecraft:model",
+                          "model": "bowsmith:item/trims/upper_ruby"
+                        }
+                      },
+                      {
+                        "when": "sapphire",
+                        "model": {
+                          "type": "minecraft:model",
+                          "model": "bowsmith:item/trims/upper_sapphire"
+                        }
+                      },
+                      {
+                        "when": "jade",
+                        "model": {
+                          "type": "minecraft:model",
+                          "model": "bowsmith:item/trims/upper_jade"
+                        }
+                      },
+                      {
+                        "when": "topaz",
+                        "model": {
+                          "type": "minecraft:model",
+                          "model": "bowsmith:item/trims/upper_topaz"
+                        }
+                      },
+                      {
+                        "when": "amber",
+                        "model": {
+                          "type": "minecraft:model",
+                          "model": "bowsmith:item/trims/upper_amber"
+                        }
+                      },
+                      {
+                        "when": "onyx",
+                        "model": {
+                          "type": "minecraft:model",
+                          "model": "bowsmith:item/trims/upper_onyx"
+                        }
+                      },
+                      {
+                        "when": "aquamarine",
+                        "model": {
+                          "type": "minecraft:model",
+                          "model": "bowsmith:item/trims/upper_aquamarine"
+                        }
+                      },
+                      {
+                        "when": "amethyst",
+                        "model": {
+                          "type": "minecraft:model",
+                          "model": "bowsmith:item/trims/upper_amethyst"
+                        }
+                      }
+                    ],
+                    "fallback": {
+                      "type": "minecraft:empty"
+                    }
+                  },
+                  "on_true": {
+                    "type": "minecraft:range_dispatch",
+                    "property": "minecraft:use_duration",
+                    "scale": 0.05,
+                    "fallback": {
+                      "type": "minecraft:select",
+                      "property": "minecraft:custom_model_data",
+                      "index": 3,
+                      "cases": [
+                        {
+                          "when": "ruby",
+                          "model": {
+                            "type": "minecraft:model",
+                            "model": "bowsmith:item/trims/upper_ruby"
+                          }
+                        },
+                        {
+                          "when": "sapphire",
+                          "model": {
+                            "type": "minecraft:model",
+                            "model": "bowsmith:item/trims/upper_sapphire"
+                          }
+                        },
+                        {
+                          "when": "jade",
+                          "model": {
+                            "type": "minecraft:model",
+                            "model": "bowsmith:item/trims/upper_jade"
+                          }
+                        },
+                        {
+                          "when": "topaz",
+                          "model": {
+                            "type": "minecraft:model",
+                            "model": "bowsmith:item/trims/upper_topaz"
+                          }
+                        },
+                        {
+                          "when": "amber",
+                          "model": {
+                            "type": "minecraft:model",
+                            "model": "bowsmith:item/trims/upper_amber"
+                          }
+                        },
+                        {
+                          "when": "onyx",
+                          "model": {
+                            "type": "minecraft:model",
+                            "model": "bowsmith:item/trims/upper_onyx"
+                          }
+                        },
+                        {
+                          "when": "aquamarine",
+                          "model": {
+                            "type": "minecraft:model",
+                            "model": "bowsmith:item/trims/upper_aquamarine"
+                          }
+                        },
+                        {
+                          "when": "amethyst",
+                          "model": {
+                            "type": "minecraft:model",
+                            "model": "bowsmith:item/trims/upper_amethyst"
+                          }
+                        }
+                      ],
+                      "fallback": {
+                        "type": "minecraft:empty"
+                      }
+                    },
+                    "entries": [
+                      {
+                        "threshold": 0.9,
+                        "model": {
+                          "type": "minecraft:select",
+                          "property": "minecraft:custom_model_data",
+                          "index": 3,
+                          "cases": [
+                            {
+                              "when": "ruby",
+                              "model": {
+                                "type": "minecraft:model",
+                                "model": "bowsmith:item/trims/upper_ruby_drawn"
+                              }
+                            },
+                            {
+                              "when": "sapphire",
+                              "model": {
+                                "type": "minecraft:model",
+                                "model": "bowsmith:item/trims/upper_sapphire_drawn"
+                              }
+                            },
+                            {
+                              "when": "jade",
+                              "model": {
+                                "type": "minecraft:model",
+                                "model": "bowsmith:item/trims/upper_jade_drawn"
+                              }
+                            },
+                            {
+                              "when": "topaz",
+                              "model": {
+                                "type": "minecraft:model",
+                                "model": "bowsmith:item/trims/upper_topaz_drawn"
+                              }
+                            },
+                            {
+                              "when": "amber",
+                              "model": {
+                                "type": "minecraft:model",
+                                "model": "bowsmith:item/trims/upper_amber_drawn"
+                              }
+                            },
+                            {
+                              "when": "onyx",
+                              "model": {
+                                "type": "minecraft:model",
+                                "model": "bowsmith:item/trims/upper_onyx_drawn"
+                              }
+                            },
+                            {
+                              "when": "aquamarine",
+                              "model": {
+                                "type": "minecraft:model",
+                                "model": "bowsmith:item/trims/upper_aquamarine_drawn"
+                              }
+                            },
+                            {
+                              "when": "amethyst",
+                              "model": {
+                                "type": "minecraft:model",
+                                "model": "bowsmith:item/trims/upper_amethyst_drawn"
+                              }
+                            }
+                          ],
+                          "fallback": {
+                            "type": "minecraft:empty"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "minecraft:condition",
+                  "property": "minecraft:using_item",
+                  "on_false": {
+                    "type": "minecraft:select",
+                    "property": "minecraft:custom_model_data",
+                    "index": 4,
+                    "cases": [
+                      {
+                        "when": "ruby",
+                        "model": {
+                          "type": "minecraft:model",
+                          "model": "bowsmith:item/trims/lower_ruby"
+                        }
+                      },
+                      {
+                        "when": "sapphire",
+                        "model": {
+                          "type": "minecraft:model",
+                          "model": "bowsmith:item/trims/lower_sapphire"
+                        }
+                      },
+                      {
+                        "when": "jade",
+                        "model": {
+                          "type": "minecraft:model",
+                          "model": "bowsmith:item/trims/lower_jade"
+                        }
+                      },
+                      {
+                        "when": "topaz",
+                        "model": {
+                          "type": "minecraft:model",
+                          "model": "bowsmith:item/trims/lower_topaz"
+                        }
+                      },
+                      {
+                        "when": "amber",
+                        "model": {
+                          "type": "minecraft:model",
+                          "model": "bowsmith:item/trims/lower_amber"
+                        }
+                      },
+                      {
+                        "when": "onyx",
+                        "model": {
+                          "type": "minecraft:model",
+                          "model": "bowsmith:item/trims/lower_onyx"
+                        }
+                      },
+                      {
+                        "when": "aquamarine",
+                        "model": {
+                          "type": "minecraft:model",
+                          "model": "bowsmith:item/trims/lower_aquamarine"
+                        }
+                      },
+                      {
+                        "when": "amethyst",
+                        "model": {
+                          "type": "minecraft:model",
+                          "model": "bowsmith:item/trims/lower_amethyst"
+                        }
+                      }
+                    ],
+                    "fallback": {
+                      "type": "minecraft:empty"
+                    }
+                  },
+                  "on_true": {
+                    "type": "minecraft:range_dispatch",
+                    "property": "minecraft:use_duration",
+                    "scale": 0.05,
+                    "fallback": {
+                      "type": "minecraft:select",
+                      "property": "minecraft:custom_model_data",
+                      "index": 4,
+                      "cases": [
+                        {
+                          "when": "ruby",
+                          "model": {
+                            "type": "minecraft:model",
+                            "model": "bowsmith:item/trims/lower_ruby"
+                          }
+                        },
+                        {
+                          "when": "sapphire",
+                          "model": {
+                            "type": "minecraft:model",
+                            "model": "bowsmith:item/trims/lower_sapphire"
+                          }
+                        },
+                        {
+                          "when": "jade",
+                          "model": {
+                            "type": "minecraft:model",
+                            "model": "bowsmith:item/trims/lower_jade"
+                          }
+                        },
+                        {
+                          "when": "topaz",
+                          "model": {
+                            "type": "minecraft:model",
+                            "model": "bowsmith:item/trims/lower_topaz"
+                          }
+                        },
+                        {
+                          "when": "amber",
+                          "model": {
+                            "type": "minecraft:model",
+                            "model": "bowsmith:item/trims/lower_amber"
+                          }
+                        },
+                        {
+                          "when": "onyx",
+                          "model": {
+                            "type": "minecraft:model",
+                            "model": "bowsmith:item/trims/lower_onyx"
+                          }
+                        },
+                        {
+                          "when": "aquamarine",
+                          "model": {
+                            "type": "minecraft:model",
+                            "model": "bowsmith:item/trims/lower_aquamarine"
+                          }
+                        },
+                        {
+                          "when": "amethyst",
+                          "model": {
+                            "type": "minecraft:model",
+                            "model": "bowsmith:item/trims/lower_amethyst"
+                          }
+                        }
+                      ],
+                      "fallback": {
+                        "type": "minecraft:empty"
+                      }
+                    },
+                    "entries": [
+                      {
+                        "threshold": 0.9,
+                        "model": {
+                          "type": "minecraft:select",
+                          "property": "minecraft:custom_model_data",
+                          "index": 4,
+                          "cases": [
+                            {
+                              "when": "ruby",
+                              "model": {
+                                "type": "minecraft:model",
+                                "model": "bowsmith:item/trims/lower_ruby_drawn"
+                              }
+                            },
+                            {
+                              "when": "sapphire",
+                              "model": {
+                                "type": "minecraft:model",
+                                "model": "bowsmith:item/trims/lower_sapphire_drawn"
+                              }
+                            },
+                            {
+                              "when": "jade",
+                              "model": {
+                                "type": "minecraft:model",
+                                "model": "bowsmith:item/trims/lower_jade_drawn"
+                              }
+                            },
+                            {
+                              "when": "topaz",
+                              "model": {
+                                "type": "minecraft:model",
+                                "model": "bowsmith:item/trims/lower_topaz_drawn"
+                              }
+                            },
+                            {
+                              "when": "amber",
+                              "model": {
+                                "type": "minecraft:model",
+                                "model": "bowsmith:item/trims/lower_amber_drawn"
+                              }
+                            },
+                            {
+                              "when": "onyx",
+                              "model": {
+                                "type": "minecraft:model",
+                                "model": "bowsmith:item/trims/lower_onyx_drawn"
+                              }
+                            },
+                            {
+                              "when": "aquamarine",
+                              "model": {
+                                "type": "minecraft:model",
+                                "model": "bowsmith:item/trims/lower_aquamarine_drawn"
+                              }
+                            },
+                            {
+                              "when": "amethyst",
+                              "model": {
+                                "type": "minecraft:model",
+                                "model": "bowsmith:item/trims/lower_amethyst_drawn"
+                              }
+                            }
+                          ],
+                          "fallback": {
+                            "type": "minecraft:empty"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ],
+        "fallback": {
+          "type": "minecraft:empty"
+        }
+      }
+    ]
+  }
+}
