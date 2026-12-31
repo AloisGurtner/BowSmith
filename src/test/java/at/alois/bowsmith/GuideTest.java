@@ -79,18 +79,18 @@ class GuideTest {
                 assertEquals(t.id(),plugin.tag(level));
                 assertEquals(Template.threshold(lv),plugin.xp(level));
             }
-            assertEquals(Material.CHEST,inv.getItem(38).getType());
+            assertEquals(t==Template.HOOK?Material.FISHING_ROD:Material.CHEST,inv.getItem(38).getType());
             if(!t.legendary()){
                 copies++;g.click(42);
                 assertEquals(Material.valueOf(t.ingredient),inv.getItem(21).getType());
                 assertEquals(t.id(),plugin.tag(inv.getItem(12)));
                 assertEquals(t.id(),plugin.tag(inv.getItem(25)));
-                assertEquals(7,inv.all(Material.DIAMOND_BLOCK).size());
+                assertEquals(3,inv.all(Material.DIAMOND_BLOCK).size());assertEquals(4,inv.all(Material.DIAMOND).size());
                 g.click(45);
             }
             g.click(45);
         }
-        assertEquals(19,n);assertEquals(16,copies);
+        assertEquals(22,n);assertEquals(19,copies);
     }
     @Test void gemRecipes(){
         var g=new Guide(plugin,()->{});

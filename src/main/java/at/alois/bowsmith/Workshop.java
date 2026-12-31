@@ -34,6 +34,7 @@ final class Workshop implements Listener {
             m.itemName(line(Gem.QUALITY[q]+" "+g.title(),Details.color(g)));
             var lore=new ArrayList<net.kyori.adventure.text.Component>();
             lore.add(line("+"+g.plus(q)+"% "+g.bonus.label,GREEN));
+            if(g==Gem.AQUAMARINE)lore.add(line("Up to +"+g.plus(q)/10+"% arrow damage at 60 blocks.",GRAY));
             if(g==Gem.JADE)lore.add(line("Shortens extra charge time only.",GRAY));
             if(q<3) {
                 lore.add(line("−"+g.minus(q)+"% "+g.penalty.label,RED));
@@ -59,8 +60,9 @@ final class Workshop implements Listener {
     }
     boolean own(Recipe recipe) { return recipe instanceof Keyed k && recipes.contains(k.getKey()); }
     void discover(Player p,ItemStack stack) {
-        if(stack==null || !stack.hasItemMeta()) return;
-        String id=stack.getItemMeta().getPersistentDataContainer().getOrDefault(plugin.template,PersistentDataType.STRING,"");
+        String id=plugin.tag(stack);
+        if(id.isEmpty())return;
+        plugin.milestones.obtained(p,id);
         Template type=Template.by(id);
         if(type!=null && !type.legendary()) {
             var k=Copies.key(plugin,type);
@@ -83,7 +85,7 @@ final class Workshop implements Listener {
         if(stack==null || !stack.hasItemMeta())return;
         int slot=e.getSlot();
         var inv=e.getPlayer().getInventory();
-        if(slot>=0 && slot<inv.getSize() && !plugin.tag(stack).isEmpty() && stack.isSimilar(inv.getItem(slot)))
+        if(slot>=0 && slot<inv.getSize() && stack.isSimilar(inv.getItem(slot)))
             discover(e.getPlayer(),stack);
     }
 

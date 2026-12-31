@@ -45,20 +45,20 @@ class BookTest {
             if(t.legendary())continue;
             var input=new ItemStack[]{new ItemStack(Material.NETHERITE_UPGRADE_SMITHING_TEMPLATE),
                 new ItemStack(Material.BRICK),plugin.item("SONIC"),plugin.templateItem(t.id(),7321,0).asQuantity(2),
-                new ItemStack(Material.valueOf(t.ingredient)),new ItemStack(Material.DIAMOND_BLOCK,11)};
+                new ItemStack(Material.valueOf(t.ingredient)),new ItemStack(Material.DIAMOND_BLOCK,7),new ItemStack(Material.DIAMOND,4)};
             var plan=book.plan(t,input,new ItemStack[9]);
             assertTrue(plan.ready());
             assertEquals(t.id(),plugin.tag(plan.matrix()[1]));
             assertEquals(7321,plugin.xp(plan.matrix()[1]));
             assertEquals(1,plan.storage()[3].getAmount());
             assertEquals(4,plan.storage()[5].getAmount());
-            assertEquals(11,input[5].getAmount());
+            assertEquals(7,input[5].getAmount());
             for(int i=0;i<3;i++)assertEquals(input[i],plan.storage()[i]);
             assertEquals(t,new Copies(plugin).validate(org.bukkit.Bukkit.getRecipe(Copies.key(plugin,t)),plan.matrix()));
         }
     }
     @Test void wrongEffectAndFullBag(){
-        var input=new ItemStack[]{plugin.item("A"),new ItemStack(Material.DIAMOND_BLOCK,7),new ItemStack(Material.WITHER_SKELETON_SKULL)};
+        var input=new ItemStack[]{plugin.item("A"),new ItemStack(Material.DIAMOND_BLOCK,3),new ItemStack(Material.DIAMOND,4),new ItemStack(Material.WITHER_SKELETON_SKULL)};
         var grid=new ItemStack[9];
         var plan=book.plan(Template.HARVEST,input,grid);
         assertFalse(plan.ready());
@@ -70,14 +70,14 @@ class BookTest {
     @Test void noAutomaticUseOfNamedCrossbow(){
         var valuable=new ItemStack(Material.CROSSBOW);
         valuable.editMeta(m->m.displayName(net.kyori.adventure.text.Component.text("Personal")));
-        var plan=book.plan(Template.PIERCE,new ItemStack[]{plugin.item("D"),valuable,new ItemStack(Material.DIAMOND_BLOCK,7)},new ItemStack[9]);
+        var plan=book.plan(Template.PIERCE,new ItemStack[]{plugin.item("D"),valuable,new ItemStack(Material.DIAMOND_BLOCK,3),new ItemStack(Material.DIAMOND,4)},new ItemStack[9]);
         assertFalse(plan.ready());
         assertEquals(valuable,plan.storage()[1]);
     }
     @Test void existingGridAndSplitStacks(){
         var grid=new ItemStack[9];
         grid[1]=plugin.templateItem("HARVEST",5200,0);
-        grid[3]=new ItemStack(Material.DIAMOND_BLOCK,4);
+        grid[3]=new ItemStack(Material.DIAMOND,4);
         var plan=book.plan(Template.HARVEST,new ItemStack[]{new ItemStack(Material.DIAMOND_BLOCK,3),new ItemStack(Material.WITHER_SKELETON_SKULL)},grid);
         assertTrue(plan.ready());
         assertEquals(5200,plugin.xp(plan.matrix()[1]));

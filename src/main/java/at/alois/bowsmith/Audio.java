@@ -9,12 +9,61 @@ import static at.alois.bowsmith.Template.*;
 final class Audio {
     private final BowSmith plugin;
     Audio(BowSmith plugin){this.plugin=plugin;}
+    static final List<String> cues=List.of(
+        "block.amethyst_block.chime",
+        "block.amethyst_block.hit",
+        "block.anvil.hit",
+        "block.bamboo_wood.break",
+        "block.beacon.deactivate",
+        "block.chain.hit",
+        "block.conduit.activate",
+        "block.deepslate.break",
+        "block.lever.click",
+        "block.note_block.bell",
+        "block.note_block.flute",
+        "block.note_block.hat",
+        "block.note_block.pling",
+        "block.respawn_anchor.charge",
+        "block.wood.break",
+        "block.wood.hit",
+        "block.wooden_button.click_off",
+        "block.wooden_button.click_on",
+        "bowsmith:tidal_wave",
+        "entity.arrow.hit",
+        "entity.breeze.shoot",
+        "entity.enderman.scream",
+        "entity.enderman.teleport",
+        "entity.item.break",
+        "entity.player.attack.crit",
+        "entity.player.attack.sweep",
+        "entity.player.hurt_freeze",
+        "entity.player.levelup",
+        "entity.shulker_bullet.hit",
+        "entity.vex.charge",
+        "entity.warden.heartbeat",
+        "entity.warden.sonic_boom",
+        "entity.warden.sonic_charge",
+        "entity.wind_charge.wind_burst",
+        "entity.zombie.break_wooden_door",
+        "item.armor.equip_gold",
+        "item.crossbow.loading_end",
+        "item.shield.block",
+        "item.trident.hit",
+        "particle.soul_escape",
+        "ui.button.click",
+        "ui.toast.challenge_complete");
+    static Set<String> muted=Set.of();
+    static int localVolume=100,worldVolume=100;
+    static void adminClick(Player p){
+        if(localVolume>0 && !muted.contains("ui.button.click"))
+            p.playSound(p.getLocation(),"ui.button.click",SoundCategory.UI,.25f*localVolume/100f,1f);
+    }
     static float gain(double volume){return (float)(volume*1.5);}
     static void local(Player p,String sound,double volume,double pitch){
-        p.playSound(p.getLocation(),sound,SoundCategory.PLAYERS,gain(volume),(float)pitch);
+        if(localVolume>0 && !muted.contains(sound))p.playSound(p.getLocation(),sound,SoundCategory.PLAYERS,gain(volume*localVolume/100.),(float)pitch);
     }
     static void world(Location at,String sound,double volume,double pitch){
-        if(volume>0)at.getWorld().playSound(at,sound,SoundCategory.PLAYERS,gain(volume),(float)pitch);
+        if(volume>0 && worldVolume>0 && !muted.contains(sound))at.getWorld().playSound(at,sound,SoundCategory.PLAYERS,gain(volume*worldVolume/100.),(float)pitch);
     }
 
     // One gate per volley, including all spirits and secondary hits. Preserve
@@ -24,6 +73,9 @@ final class Audio {
         boolean allow(String key){return played.add(key);}
     }
     static boolean allow(Shot s,String key){return !s.quiet() && s.audio.allow(key);}
+    static void reject(Player p){
+        local(p,"block.wooden_button.click_off",.15,.62);
+    }
     static void bow(Player p,boolean insert){
         local(p,"block.wood.hit",insert?.42:.28,insert?.7:1);
         local(p,"block.wooden_button.click_on",insert?.18:.12,insert?.65:.95);

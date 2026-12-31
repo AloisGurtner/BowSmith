@@ -3,6 +3,7 @@ package at.alois.bowsmith;
 import java.util.*;
 import org.bukkit.*;
 import org.bukkit.block.Block;
+import org.bukkit.enchantments.Enchantment;
 import org.bukkit.block.BlockFace;
 import org.bukkit.event.*;
 import org.bukkit.event.block.*;
@@ -14,7 +15,8 @@ import org.bukkit.persistence.PersistentDataType;
 final class Geodes implements Listener {
     private final BowSmith plugin;
     private final Set<Chunk> restore=new LinkedHashSet<>();
-    void close(){restore.clear();queue.clear();}
+    private final Set<Chunk> edges=new HashSet<>();
+    void close(){restore.clear();queue.clear();edges.clear();}
     private final NamespacedKey fresh, pending;
     private final Set<Chunk> queue=new LinkedHashSet<>();
     private static final BlockFace[] FACES={BlockFace.NORTH,BlockFace.SOUTH,BlockFace.EAST,
@@ -43,36 +45,109 @@ final class Geodes implements Listener {
         Chunk c=e.getChunk();
         if(c.getWorld().getEnvironment()!=World.Environment.NORMAL) return;
         var data=c.getPersistentDataContainer();
-        if(e.isNewChunk() && c.contains(Material.BUDDING_AMETHYST.createBlockData())) {
+        if(plugin.admin.on(Admin.Switch.GEODES) && e.isNewChunk() && c.contains(Material.BUDDING_AMETHYST.createBlockData())) {
             data.set(fresh,PersistentDataType.BYTE,(byte)1);
             data.set(pending,PersistentDataType.BYTE,(byte)1);
         }
-        if(data.has(pending)) queue.add(c);
         request(c);
+        // A core on the edge may have been loaded before the supporting chunk.
+        if(!edges.isEmpty())for(BlockFace f:SIDES){
+            int x=c.getX()+f.getModX(),z=c.getZ()+f.getModZ();
+            if(c.getWorld().isChunkLoaded(x,z)){
+                var neighbor=c.getWorld().getChunkAt(x,z);
+                if(edges.contains(neighbor))restore.add(neighbor);
+            }
+        }
+    }
+    @EventHandler(priority=EventPriority.MONITOR,ignoreCancelled=true)
+    public void unload(ChunkUnloadEvent event){
+        edges.remove(event.getChunk());
+        restore.remove(event.getChunk());
+        queue.remove(event.getChunk());
+    }
+    @EventHandler(priority=EventPriority.MONITOR,ignoreCancelled=true)
+    public void unloadWorld(WorldUnloadEvent event){
+        edges.removeIf(c->c.getWorld().equals(event.getWorld()));
+        restore.removeIf(c->c.getWorld().equals(event.getWorld()));
+        queue.removeIf(c->c.getWorld().equals(event.getWorld()));
     }
     private void request(Chunk c){
+        if(c.getPersistentDataContainer().has(pending))queue.add(c);
         for(var k:c.getPersistentDataContainer().getKeys())
             if(k.getNamespace().equals(fresh.getNamespace()) && k.getKey().startsWith("node_")){
                 restore.add(c);return;
             }
     }
+    private static final List<BlockFace> SIDES=List.of(BlockFace.NORTH,BlockFace.SOUTH,BlockFace.EAST,BlockFace.WEST);
+    static BlockFace chooseMount(BlockFace current,Set<BlockFace> faces){
+        if(current!=null && current!=BlockFace.DOWN && faces.contains(current))return current;
+        if(faces.contains(BlockFace.UP))return BlockFace.UP;
+        for(var f:SIDES)if(faces.contains(f))return f;
+        return null;
+    }
+    private BlockFace support(Block b,BlockFace current){
+        var valid=EnumSet.noneOf(BlockFace.class);
+        var w=b.getWorld();
+        for(BlockFace f:FACES){
+            if(f==BlockFace.DOWN || (f==BlockFace.UP && b.getY()<=w.getMinHeight()))continue;
+            int x=b.getX()-f.getModX(),z=b.getZ()-f.getModZ();
+            if(!w.isChunkLoaded(x>>4,z>>4)){
+                edges.add(b.getChunk());
+                if(current==f)return current;
+                continue;
+            }
+            var base=b.getRelative(f.getOppositeFace());
+            if(shell(base) || base.getBlockData().isFaceSturdy(f,org.bukkit.block.BlockSupport.FULL))valid.add(f);
+        }
+        return chooseMount(current,valid);
+    }
+    private Block landing(Block b){
+        var tags=b.getChunk().getPersistentDataContainer();
+        for(int i=1;i<=16 && b.getY()-i>b.getWorld().getMinHeight();i++){
+            var target=b.getRelative(BlockFace.DOWN,i);
+            if(!target.getType().isAir() || tags.has(key(target,"node")))break;
+            var floor=target.getRelative(BlockFace.DOWN);
+            if(shell(floor) || floor.getBlockData().isFaceSturdy(BlockFace.UP,org.bukkit.block.BlockSupport.FULL))
+                return target;
+        }
+        return null;
+    }
     private void rebuild(Chunk c){
+        edges.remove(c);
         var tags=c.getPersistentDataContainer();
         for(var k:new HashSet<>(tags.getKeys())){
             if(!k.getNamespace().equals(fresh.getNamespace()) || !k.getKey().startsWith("node_"))continue;
+            if(!tags.has(k,PersistentDataType.STRING))continue;
             String id=tags.get(k,PersistentDataType.STRING);
             if(!Crystals.valid(id))continue;
-            String[] coords=k.getKey().split("_");
-            if(coords.length!=4)continue;
-            Block b=c.getBlock(Integer.parseInt(coords[1]),Integer.parseInt(coords[2]),Integer.parseInt(coords[3]));
-            if(Crystals.owns(b,id))continue;
+            var pos=position(k.getKey(),c.getWorld().getMinHeight(),c.getWorld().getMaxHeight());
+            if(pos==null)continue;
+            Block b=c.getBlock(pos.x,pos.y,pos.z);
+            if(Crystals.owns(b,id)){
+                var current=Crystals.mountedFace(b);
+                var actual=support(b,current);
+                if(actual!=null && (actual!=current || Crystals.needsRotation(b)))place(b,id,actual);
+                // No support remains. Move only through air, within this same column.
+                if(actual==null && !edges.contains(c)){
+                    var target=landing(b);
+                    if(target!=null){
+                        place(target,id,BlockFace.UP);
+                        b.setType(Material.AIR,false);
+                        tags.remove(k);
+                    }
+                }
+                continue;
+            }
             if(matches(b.getType(),id)){
                 Block above=b.getRelative(BlockFace.UP);
                 if(above.getType().isAir() && !tags.has(key(above,"node"))){
                     place(above,id,BlockFace.UP);
                     b.setType(Material.AMETHYST_BLOCK,false);
                     tags.remove(k);
-                } else place(b,id,BlockFace.UP);
+                } else {
+                    var face=support(b,null);
+                    if(face!=null)place(b,id,face);
+                }
             }
             else tags.remove(k);
         }
@@ -121,9 +196,16 @@ final class Geodes implements Listener {
             }
         }
         if(!retry) c.getPersistentDataContainer().remove(pending);
-        else Bukkit.getScheduler().runTaskLater(plugin,()->{
-            if(c.isLoaded() && c.getPersistentDataContainer().has(pending)) queue.add(c);
-        },400);
+        else {
+            UUID worldId=w.getUID();
+            int x=c.getX(),z=c.getZ();
+            Bukkit.getScheduler().runTaskLater(plugin,()->{
+                World world=Bukkit.getWorld(worldId);
+                if(world==null || !world.isChunkLoaded(x,z))return;
+                Chunk current=world.getChunkAt(x,z);
+                if(current.getPersistentDataContainer().has(pending))queue.add(current);
+            },400);
+        }
     }
     private void decorate(List<Block> shell, World world) {
         Map<Block,BlockFace> spots=new HashMap<>();
@@ -158,6 +240,24 @@ final class Geodes implements Listener {
         for(int i=0;i<count;i++) place(exposed.get(i),g.id(0),spots.get(exposed.get(i)));
     }
     // Also works on 0.3.0 markers. Do not generate or load terrain to search it.
+    record Position(int x,int y,int z){}
+    static Position position(String key,int minY,int maxY){
+        String[] parts=key.split("_",-1);
+        if(parts.length!=4 || !parts[0].equals("node"))return null;
+        try{
+            int x=Integer.parseInt(parts[1]),y=Integer.parseInt(parts[2]),z=Integer.parseInt(parts[3]);
+            return x<0 || x>15 || z<0 || z>15 || y<minY || y>=maxY?null:new Position(x,y,z);
+        }catch(NumberFormatException ignored){return null;}
+    }
+    private static double gap(double coordinate,int chunk){
+        double lo=chunk*16.0+.5;
+        return Math.clamp(Math.floor(coordinate)+.5,lo,lo+15)-coordinate;
+    }
+    // A lower bound on distance to any block centre. Keep equality for tie ordering.
+    static double minimumSquared(double x,double z,int cx,int cz){
+        double dx=gap(x,cx),dz=gap(z,cz);
+        return dx*dx+dz*dz;
+    }
     Block nearestWhite(Location start) {return nearest(start,24,true);}
     Block nearest(Location start,int radius,boolean whiteOnly) {
         World w=start.getWorld();
@@ -165,25 +265,21 @@ final class Geodes implements Listener {
         double limit=(double)radius*radius;
         for(int x=(start.getBlockX()-radius)>>4;x<=(start.getBlockX()+radius)>>4;x++)
             for(int z=(start.getBlockZ()-radius)>>4;z<=(start.getBlockZ()+radius)>>4;z++) {
-                if(!w.isChunkLoaded(x,z)) continue;
+                if(minimumSquared(start.getX(),start.getZ(),x,z)>limit || !w.isChunkLoaded(x,z)) continue;
                 Chunk c=w.getChunkAt(x,z);
                 var tags=c.getPersistentDataContainer();
                 for(var k:tags.getKeys()) {
                     if(!k.getNamespace().equals(fresh.getNamespace()) || !k.getKey().startsWith("node_"))continue;
+                    if(!tags.has(k,PersistentDataType.STRING))continue;
                     String id=tags.get(k,PersistentDataType.STRING);
                     if(!Crystals.valid(id) || (whiteOnly && !"WHITE".equals(id)))continue;
-                    String[] coords=k.getKey().split("_");
-                    if(coords.length!=4) continue;
-                    int bx,by,bz;
-                    try{
-                        bx=Integer.parseInt(coords[1]);
-                        by=Integer.parseInt(coords[2]);
-                        bz=Integer.parseInt(coords[3]);
-                    }catch(NumberFormatException ignored){continue;}
-                    if(bx<0 || bx>15 || bz<0 || bz>15 || by<w.getMinHeight() || by>=w.getMaxHeight())continue;
-                    Block b=c.getBlock(bx,by,bz);
-                    double d=b.getLocation().add(.5,.5,.5).distanceSquared(start);
-                    if(d<=limit && id.equals(node(b))) {
+                    var pos=position(k.getKey(),w.getMinHeight(),w.getMaxHeight());
+                    if(pos==null)continue;
+                    double dx=x*16.0+pos.x+.5-start.getX(), dz=z*16.0+pos.z+.5-start.getZ();
+                    double dy=pos.y+.5-start.getY(),d=dx*dx+dy*dy+dz*dz;
+                    if(d>limit)continue;
+                    Block b=c.getBlock(pos.x,pos.y,pos.z);
+                    if(id.equals(node(b))) {
                         nearest=b;
                         limit=d;
                     }
@@ -203,7 +299,10 @@ final class Geodes implements Listener {
     }
     String node(Block b) {
         if(!Crystals.head(b.getType()) && b.getType()!=Material.MUSHROOM_STEM && b.getType()!=Material.AMETHYST_BLOCK && !b.getType().name().endsWith("_STAINED_GLASS")) return null;
-        String id=b.getChunk().getPersistentDataContainer().get(key(b,"node"),PersistentDataType.STRING);
+        var tags=b.getChunk().getPersistentDataContainer();
+        var marker=key(b,"node");
+        if(!tags.has(marker,PersistentDataType.STRING))return null;
+        String id=tags.get(marker,PersistentDataType.STRING);
         return (Crystals.owns(b,id) || matches(b.getType(),id))?id:null;
     }
     @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true)
@@ -211,15 +310,22 @@ final class Geodes implements Listener {
         Block b=e.getBlock();
         String id=node(b);
         if(id==null) return;
+        var tool=e.getPlayer().getInventory().getItemInMainHand();
         boolean drop=e.isDropItems() && e.getPlayer().getGameMode()==GameMode.SURVIVAL
-            && Rules.miningTicks(e.getPlayer().getInventory().getItemInMainHand().getType().name())>0;
+            && Rules.miningTicks(tool.getType().name())>0;
+        // Snapshot the yield before the scheduled task or a tool change.
+        int count=drop ? Rules.gemCount(plugin.admin.on(Admin.Switch.FORTUNE)?tool.getEnchantmentLevel(Enchantment.FORTUNE):0,
+            tool.containsEnchantment(Enchantment.SILK_TOUCH),java.util.concurrent.ThreadLocalRandom.current()) : 0;
         e.setDropItems(false);
         var chunk=b.getChunk();
         var marker=key(b,"node");
         Bukkit.getScheduler().runTask(plugin,()->{
             if(e.isCancelled() || !chunk.isLoaded() || !chunk.getPersistentDataContainer().has(marker)) return;
             chunk.getPersistentDataContainer().remove(marker);
-            if(drop) b.getWorld().dropItemNaturally(b.getLocation().add(.5,.5,.5),plugin.item(id));
+            if(count>0){
+                b.getWorld().dropItemNaturally(b.getLocation().add(.5,.5,.5),plugin.item(id).asQuantity(count));
+                if(e.getPlayer().isOnline())plugin.milestones.grant(e.getPlayer(),Milestones.Goal.CORE);
+            }
         });
     }
     @EventHandler(ignoreCancelled=true) public void push(BlockPistonExtendEvent e) {

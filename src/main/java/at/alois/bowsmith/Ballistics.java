@@ -21,7 +21,7 @@ final class Ballistics {
     }
     static double aim(int lv){return 2.72+.34*(lv-1);}
     static double gust(int lv,boolean direct){return Math.sqrt(.16*(.5+.5*lv))*(direct?.36:1);}
-    static int charge(Template t){return switch(t){case HOUR->40;case SONIC,VOID->60;default->0;};}
+    static int charge(Template t){return switch(t){case HOUR,IRON->40;case SONIC,VOID->60;default->0;};}
     static int shieldTicks(int level){return 30+10*level;}
     static double siege(int level,boolean repeat){
         if(level>=4)return .5;

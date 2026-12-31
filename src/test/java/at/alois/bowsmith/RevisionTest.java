@@ -68,6 +68,39 @@ class RevisionTest {
         } finally {MockBukkit.unmock();}
     }
 
+    @Test void sneakUsesItemsNormallyAtTable(){
+        var server=MockBukkit.mock();
+        try{
+            MockBukkit.load(BowSmith.class);
+            var p=server.addPlayer();
+            var inv=server.createInventory(null,9);
+            p.openInventory(inv);
+            var block=p.getWorld().getBlockAt(4,70,4);
+            block.setType(Material.FLETCHING_TABLE);
+            p.setSneaking(true);
+            for(var hand:List.of(EquipmentSlot.HAND,EquipmentSlot.OFF_HAND)){
+                for(var material:List.of(Material.WIND_CHARGE,Material.STONE,Material.TORCH,Material.AIR)){
+                    var item=material.isAir()?null:new ItemStack(material);
+                    p.getInventory().setItem(hand,item);
+                    var e=new PlayerInteractEvent(p,Action.RIGHT_CLICK_BLOCK,item,block,BlockFace.UP,hand);
+                    var use=e.useItemInHand();
+                    var interact=e.useInteractedBlock();
+                    server.getPluginManager().callEvent(e);
+                    assertEquals(use,e.useItemInHand());
+                    assertEquals(interact,e.useInteractedBlock());
+                    assertSame(inv,p.getOpenInventory().getTopInventory());
+                }
+            }
+            p.setSneaking(false);
+            var wind=new ItemStack(Material.WIND_CHARGE);
+            p.getInventory().setItemInMainHand(wind);
+            var e=new PlayerInteractEvent(p,Action.RIGHT_CLICK_BLOCK,wind,block,BlockFace.UP,EquipmentSlot.HAND);
+            server.getPluginManager().callEvent(e);
+            assertEquals(Event.Result.DENY,e.useItemInHand());
+            assertEquals(27,p.getOpenInventory().getTopInventory().getSize());
+        } finally {MockBukkit.unmock();}
+    }
+
     @Test void torchInOffHand(){
         var server=MockBukkit.mock();
         try{
@@ -165,7 +198,8 @@ class RevisionTest {
                     arrow.setVelocity(new Vector(0,0,3));
                     var event=new org.bukkit.event.entity.EntityShootBowEvent(p,bow,new ItemStack(Material.ARROW),
                         arrow,EquipmentSlot.HAND,1f,true);
-                    plugin.combat.drawing.put(p.getUniqueId(),new Combat.Draw(ticks));
+                    var draw=Combat.Draw.reuse(null,sockets.encode()); draw.used=ticks;
+                    plugin.combat.drawing.put(p.getUniqueId(),draw);
                     plugin.combat.shoot(event);
                     var shot=plugin.combat.flight.get(arrow);
                     assertEquals(.3*Math.min(1,(ticks-20)/20.),shot.bonus,1e-8);

@@ -18,8 +18,8 @@ class TemplateTest {
                 assertTrue(t.target>=20 && t.target<=65);
             } else assertEquals("",t.ingredient);
         }
-        assertEquals(19,ids.size());assertEquals(16,recipes.size());
-        assertEquals(30,SONIC.target);assertEquals(32,REAPER.target);assertEquals(35,VOID.target);
+        assertEquals(22,ids.size());assertEquals(19,recipes.size());
+        assertEquals(37,SONIC.target);assertEquals(38,REAPER.target);assertEquals(39,VOID.target);
         for(var t:values())assertEquals(t.target/100.,1-Math.pow(1-t.chance(),t.rolls),1e-10);
     }
     @Test void noDoubleLegendary(){
@@ -60,7 +60,7 @@ class TemplateTest {
     }
     @Test void antiFarm(){
         var progress=new Progress();var player=UUID.randomUUID();var world=UUID.randomUUID();
-        for(int i=0;i<101;i++)assertEquals(Math.min(1,20.0/(i+1)),
+        for(int i=0;i<101;i++)assertEquals(Math.min(1,50.0/(i+1)),
             progress.farm(player,new Progress.Kill(world,1,1,2,3),true));
         assertEquals(1,progress.farm(player,new Progress.Kill(world,2,18,2,3),false));
         assertEquals(1,progress.farm(UUID.randomUUID(),new Progress.Kill(world,2,1,2,3),false));

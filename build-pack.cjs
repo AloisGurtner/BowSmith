@@ -22,7 +22,7 @@ function add(base,key,bytes){
     (cases[base]??=[]).push({when:'bowsmith:'+key,model});
 }
 json(root+'/sounds.json',{tidal_wave:{subtitle:'subtitles.entity.generic.splash',sounds:['minecraft:liquid/splash']}});
-json('pack/pack.mcmeta',{pack:{description:'BowSmith 0.9.1  •  Crystals & Templates',min_format:[84,0],max_format:[104,99]}});
+json('pack/pack.mcmeta',{pack:{description:'BowSmith 0.13.0  •  Crystals & Templates',min_format:[84,0],max_format:[104,99]}});
 for(const f of fs.readdirSync('art/templates').filter(f=>f.endsWith('.png')).sort())
     add('netherite_upgrade_smithing_template',f.slice(0,-4),rgba('art/templates/'+f));
 
@@ -59,8 +59,18 @@ write(tex+'/geode_finder.png',pattern([
 json(root+'/models/item/geode_finder.json',{parent:'minecraft:item/generated',textures:{layer0:'bowsmith:item/geode_finder'}});
 json(root+'/items/geode_finder.json',{model:{type:'minecraft:model',model:'bowsmith:item/geode_finder'}});
 cases.amethyst_shard=[{when:'bowsmith:geode_finder',model:{type:'minecraft:model',model:'bowsmith:item/geode_finder'}}];
+// Resolve an ordinary clock through the client's 64 original frames.
+// Keep the former shard selector available for old unconverted finders.
+const clockCycle=source=>({
+    type:'minecraft:range_dispatch',property:'minecraft:time',source,scale:64,
+    entries:Array.from({length:65},(_,i)=>({threshold:Math.max(0,i-.5),
+        model:{type:'minecraft:model',model:'minecraft:item/clock_'+String(i%64).padStart(2,'0')}}))
+});
+json(defs+'/clock.json',{model:{type:'minecraft:select',property:'minecraft:custom_model_data',index:0,
+    cases:cases.amethyst_shard,fallback:{type:'minecraft:select',property:'minecraft:context_dimension',
+        cases:[{when:'minecraft:overworld',model:clockCycle('daytime')}],fallback:clockCycle('random')}}});
 const names=['blood','storm','pulse','zephyr','feather','fracture','wind','echo'];
-require('./crystal-models.cjs')({root,json,write,names});
+require('./crystal-models.cjs')({root,json,write,names,rgba});
 const dyes=['red','blue','lime','yellow','orange','black','light_blue','purple'];
 for(const [i,name] of names.entries()){
     const k=name+'_gem',base=dyes[i]+'_dye',b=rgba('art/gems/'+k+'.png');
@@ -120,6 +130,7 @@ for(const [base,key,x,y] of [['gray','empty_bow',80,18],['light_blue','empty_tem
     }
     add(base+'_stained_glass_pane',key,icon);
 }
+require('./art/table.cjs')({gui,pixel,set,rgbaColor});
 add('white_stained_glass_pane','background',null);
 add('book','help',pattern([
     '..0000000000..',
@@ -148,13 +159,19 @@ json(root+'/font/table.json',{providers:[
     {type:'space',advances:{'\ue000':-5}},
     {type:'bitmap',file:'bowsmith:font/table.png',height:71,ascent:10,chars:['\ue001']}
 ]});
+require('./art/broken.cjs')(add,pattern,rgbaColor);
 for(const [id,list] of Object.entries(cases)){
     json(defs+'/'+id+'.json',{model:{type:'minecraft:select',property:'minecraft:custom_model_data',index:0,cases:list,
         fallback:{type:'minecraft:model',model:'minecraft:item/'+id}}});
 }
+require('./art/trims.cjs')({json,write,root,defs});
 fs.mkdirSync('dist',{recursive:true});
-const out='../dist/BowSmith-0.9.1-Resources.zip';
+const out='../dist/BowSmith-0.13.0-Resources.zip';
 fs.rmSync('pack/'+out,{force:true});
-run('zip',['-qr',out,'pack.mcmeta','pack.png','assets'],{cwd:'pack'});
+// Stable file order and timestamps keep the hosted ZIP reproducible.
+const entries=run('find',['pack.mcmeta','pack.png','assets','-type','f'],{cwd:'pack',encoding:'utf8'}).trim().split('\n').sort();
+run('touch',['-t','202601010000.00',...entries],{cwd:'pack',env:{...process.env,TZ:'UTC'}});
+run('zip',['-Xq',out,...entries],{cwd:'pack',env:{...process.env,TZ:'UTC'}});
 const hash=require('node:crypto').createHash('sha1').update(fs.readFileSync('pack/'+out)).digest('hex');
-fs.writeFileSync('src/main/resources/pack.sha1',hash+'\n');
+// The published hash is pinned in src/main/resources/pack.sha1.
+fs.writeFileSync('dist/BowSmith-0.13.0-Resources.sha1',hash+'\n');

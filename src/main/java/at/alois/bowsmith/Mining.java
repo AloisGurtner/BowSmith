@@ -30,6 +30,7 @@ final class Mining implements Listener {
         active.clear();
     }
     private void check() {
+        if(active.isEmpty())return;
         for(UUID id:List.copyOf(active.keySet())) {
             Player p=Bukkit.getPlayer(id);
             if(p==null) {active.remove(id);continue;}

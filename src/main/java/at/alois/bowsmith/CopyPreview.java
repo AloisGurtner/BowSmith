@@ -25,11 +25,11 @@ final class CopyPreview {
             var menu=handle.getClass().getField("containerMenu").get(handle);
             int id=menu.getClass().getField("containerId").getInt(menu);
             var connection=handle.getClass().getField("connection").get(handle);
-            Object d=slot(new ItemStack(Material.DIAMOND_BLOCK)),t=slot(effect),s=slot(new ItemStack(special));
+            Object b=slot(new ItemStack(Material.DIAMOND_BLOCK)),d=slot(new ItemStack(Material.DIAMOND)),t=slot(effect),s=slot(new ItemStack(special));
             var slot=mc("world.item.crafting.display.SlotDisplay");
             Object recipe=mc("world.item.crafting.display.ShapedCraftingRecipeDisplay")
                 .getConstructor(int.class,int.class,List.class,slot,slot)
-                .newInstance(3,3,List.of(d,t,d,d,s,d,d,d,d),t,slot(new ItemStack(Material.CRAFTING_TABLE)));
+                .newInstance(3,3,List.of(d,t,d,d,s,d,b,b,b),t,slot(new ItemStack(Material.CRAFTING_TABLE)));
             Object packet=mc("network.protocol.game.ClientboundPlaceGhostRecipePacket")
                 .getConstructor(int.class,mc("world.item.crafting.display.RecipeDisplay")).newInstance(id,recipe);
             connection.getClass().getMethod("send",mc("network.protocol.Packet")).invoke(connection,packet);

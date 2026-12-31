@@ -35,7 +35,7 @@ class ReaperTest {
         assertEquals(0,Budget.debit(state,Budget.SOUL,1,10999));
         assertEquals(1,Budget.debit(state,Budget.SOUL,1,11000));
         assertEquals(390,Budget.debit(state,Budget.XP,8000,1000));
-        assertEquals(65,Budget.debit(state,Budget.XP,8000,61000),1e-8);
+        assertEquals(130,Budget.debit(state,Budget.XP,8000,61000),1e-8);
     }
     @Test void farm(){
         for(int hp:new int[]{20,1})for(int rpm:new int[]{5,10,20,30,60,120})for(double source:new double[]{1,.25}){
@@ -56,7 +56,9 @@ class ReaperTest {
             }
             assertTrue(xptime>0 && souls>=2500);
             assertTrue(soultime>=24700 && soultime<30000);
-            if(rpm>=20 && hp==20)assertTrue(xptime>8600 && xptime<9300);
+            if(rpm==10 && hp==20 && source==1)assertEquals(615*6,xptime);
+            if(rpm>=20 && hp==20 && source==1)assertTrue(xptime>=3500 && xptime<3700);
+            if(rpm==10 && hp==20 && source==.25)assertEquals(2461*6,xptime);
         }
     }
     @Test void vortexLeavesOtherArrowsAlone(){

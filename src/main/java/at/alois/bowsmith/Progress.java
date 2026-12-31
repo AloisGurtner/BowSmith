@@ -24,7 +24,7 @@ final class Progress {
             default -> 1;
         };
     }
-    static double penalty(int kills) {return Math.min(1,20.0/(kills+1.0));}
+    static double penalty(int kills) {return Math.min(1,50.0/(kills+1.0));}
     record Kill(UUID world,int tick,double x,double y,double z) {
         boolean near(Kill b) {
             double a=x-b.x,c=y-b.y,d=z-b.z;

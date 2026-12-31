@@ -125,4 +125,45 @@ class FinderTest {
             assertEquals(1,v.getRecipes().stream().filter(r->b.finder.isFinder(r.getResult())).count());
         }finally{MockBukkit.unmock();}
     }
+    @Test void migrateUsedCompassAndFletcher(){
+        var server=MockBukkit.mock();
+        try{
+            var b=MockBukkit.load(BowSmith.class);
+            var f=b.finder;
+            assertFalse(f.isFinder(new ItemStack(Material.CLOCK)));
+            var old=new ItemStack(Material.RECOVERY_COMPASS);
+            old.setItemMeta(f.item().getItemMeta());
+            old.editMeta(org.bukkit.inventory.meta.Damageable.class,m->{
+                f.charges(m,37);
+                m.setItemModel(org.bukkit.NamespacedKey.minecraft("amethyst_shard"));
+            });
+            var clock=b.translated(old);
+            assertEquals(Material.CLOCK,clock.getType());
+            var m=(org.bukkit.inventory.meta.Damageable)clock.getItemMeta();
+            assertEquals(37,f.scans(m));assertEquals(91,m.getDamage());
+            assertEquals(128,m.getMaxDamage());assertTrue(m.getEnchantmentGlintOverride());
+            assertFalse(m.hasItemModel());assertNull(b.translated(clock));
+            var p=server.addPlayer();
+            var v=p.getWorld().spawn(p.getLocation(),Villager.class);
+            var offer=new org.bukkit.inventory.MerchantRecipe(old,2,3,true,10,.05f);
+            offer.setIngredients(f.trade().getIngredients());
+            v.setRecipes(java.util.List.of(offer));
+            assertTrue(f.ensureOffer(v));assertFalse(f.ensureOffer(v));
+            assertEquals(2,v.getRecipes().getFirst().getUses());
+            assertEquals(Material.CLOCK,v.getRecipes().getFirst().getResult().getType());
+        } finally {MockBukkit.unmock();}
+    }
+    @Test void migrateOnlyStockDownloads(){
+        var c=new org.bukkit.configuration.file.YamlConfiguration();
+        var url="https://example.org/new.zip";
+        var old="https://raw.githubusercontent.com/AloisGurtner/BowSmith/v0.9.1/downloads/BowSmith-0.9.1-Resources.zip";
+        c.set("resource-pack.mode","DISABLED");
+        c.set("resource-pack.url",old);
+        c.set("resource-pack.sha1","custom");
+        assertFalse(PackManager.fillUrl(c,url));
+        c.set("resource-pack.sha1","auto");
+        assertTrue(PackManager.fillUrl(c,url));
+        assertEquals("DISABLED",c.getString("resource-pack.mode"));
+        assertFalse(PackManager.fillUrl(c,old));
+    }
 }

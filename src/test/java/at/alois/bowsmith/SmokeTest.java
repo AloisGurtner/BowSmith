@@ -12,7 +12,7 @@ class SmokeTest {
         try {
             var plugin=MockBukkit.load(BowSmith.class);
             assertTrue(plugin.isEnabled());
-            assertEquals(40,plugin.workshop.recipes.size());
+            assertEquals(43,plugin.workshop.recipes.size());
             var copies=new Copies(plugin);
             for(var t:Template.values()){
                 var bow=new ItemStack(Material.BOW);
@@ -26,7 +26,7 @@ class SmokeTest {
                 if(t.legendary()){assertNull(recipe);continue;}
                 assertNotNull(recipe);
                 var grid=new ItemStack[9];
-                for(int i=0;i<9;i++)grid[i]=new ItemStack(i==4?Material.valueOf(t.ingredient):Material.DIAMOND_BLOCK);
+                for(int i=0;i<9;i++)grid[i]=new ItemStack(i==4?Material.valueOf(t.ingredient):i>=6?Material.DIAMOND_BLOCK:Material.DIAMOND);
                 grid[1]=item;
                 assertEquals(t,copies.validate(recipe,grid));
                 assertEquals(0,plugin.xp(recipe.getResult()));

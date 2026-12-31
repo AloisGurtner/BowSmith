@@ -36,7 +36,13 @@ final class PackManager implements Listener {
         try{
             var config=new YamlConfiguration();
             config.load(file.toFile());
-            if(config.contains("resource-pack"))return;
+            if(config.contains("resource-pack")){
+                if(fillUrl(config,plugin.getConfig().getDefaults().getString("resource-pack.url",""))){
+                    config.save(file.toFile());
+                    plugin.reloadConfig();
+                }
+                return;
+            }
             try(var in=plugin.getResource("config.yml")){
                 if(in==null)return;
                 String defaults=new String(in.readAllBytes(),StandardCharsets.UTF_8);
@@ -46,6 +52,23 @@ final class PackManager implements Listener {
                 plugin.reloadConfig();
             }
         }catch(Exception ex){plugin.getLogger().warning("Could not add resource-pack section. Check config.yml.");}
+    }
+    static boolean fillUrl(YamlConfiguration config,String url){
+        // Only move the two stock URLs when the server uses the bundled checksum.
+        String old=config.getString("resource-pack.url","").trim();
+        String root="https://raw.githubusercontent.com/AloisGurtner/BowSmith/";
+        String path="/downloads/BowSmith-0.9.1-Resources.zip";
+        if(!url.isBlank() && !url.equals(old) && (old.equals(root+"v0.9.1"+path) || old.equals(root+"main"+path))
+                && "auto".equalsIgnoreCase(config.getString("resource-pack.sha1","auto").trim())){
+            config.set("resource-pack.url",url);
+            return true;
+        }
+        // Respect explicit opt-outs, third-party URLs and custom checksums.
+        if(url.isBlank() || !config.getString("resource-pack.url","").isBlank()
+            || !"OPTIONAL".equalsIgnoreCase(config.getString("resource-pack.mode","OPTIONAL").trim())
+            || !"auto".equalsIgnoreCase(config.getString("resource-pack.sha1","auto").trim()))return false;
+        config.set("resource-pack.url",url);
+        return true;
     }
     void refresh(){
         var c=plugin.getConfig();

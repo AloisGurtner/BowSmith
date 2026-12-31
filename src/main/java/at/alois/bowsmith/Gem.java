@@ -8,7 +8,7 @@ enum Gem {
     JADE("Pulse Gem",16,"LIME","LIME_DYE",Stat.CHARGE,25,Stat.DAMAGE),
     TOPAZ("Zephyr Gem",12,"YELLOW","YELLOW_DYE",Stat.MOVE,30,Stat.SPEED),
     AMBER("Feather Gem",12,"ORANGE","ORANGE_DYE",Stat.GRAVITY,35,Stat.CHARGE),
-    ONYX("Fracture Gem",8,"BLACK","BLACK_DYE",Stat.ARMOR,20,Stat.SPEED),
+    ONYX("Fracture Gem",8,"BLACK","BLACK_DYE",Stat.ARMOR,10,Stat.SPEED),
     AQUAMARINE("Wind Gem",12,"LIGHT_BLUE","LIGHT_BLUE_DYE",Stat.DRAG,50,Stat.DAMAGE),
     AMETHYST("Echo Gem",8,"PURPLE","PURPLE_DYE",Stat.EFFECT,25,Stat.MOVE);
 
@@ -36,12 +36,9 @@ enum Gem {
         for(Gem g:values()) if((x-=g.weight)<0) return g;
         throw new IllegalArgumentException();
     }
-    static Gem parse(String id) {
-        int n=id.indexOf(':');
-        if(n<1 || n!=id.length()-2 || tier(id)<0 || tier(id)>3) return null;
-        for(var g:values()) if(g.id(tier(id)).equals(id)) return g;
-        return null;
-    }
+    private static final Map<String,Gem> INDEX=new HashMap<>();
+    static {for(var g:values())for(int q=0;q<4;q++)INDEX.put(g.id(q),g);}
+    static Gem parse(String id){return INDEX.get(id);}
     static int tier(String id) { return id.charAt(id.length()-1)-'0'; }
     int plus(int q) { return max*PLUS[q]/100; }
     int minus(int q) { return MINUS[q]/10; }

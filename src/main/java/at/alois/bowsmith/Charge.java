@@ -26,7 +26,7 @@ final class Charge {
             if(t==REAPER){
                 out=out.append(Component.text(spirits,AQUA));continue;
             }
-            int pct=percent(extra,stats.chargeTicks(t)),bars=pct/10;
+            int pct=t==Template.IRON?percent(extra+20,stats.chargeTicks(t)+20):percent(extra,stats.chargeTicks(t)),bars=pct/10;
             String value=pct==100?"Ready":pct+"%";
             if(t==HOUR)value=String.format(Locale.ROOT,"+%.1f%%",100*stats.hourBonus(extra));
             out=out.append(Component.text("▰".repeat(bars),pct==100?GREEN:AQUA))

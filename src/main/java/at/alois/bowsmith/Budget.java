@@ -8,7 +8,7 @@ import org.bukkit.persistence.PersistentDataType;
 // Store the balance and timestamp on the player so relogging cannot reset them.
 final class Budget {
     static final int XP=0, SOUL=1;
-    static final double[] CAP={390,30}, RATE={65,6};
+    static final double[] CAP={390,30}, RATE={130,6};
     static double debit(double[] state,int type,double requested,long now){
         int k=2*type;
         double balance=state[k+1]==0?CAP[type]:

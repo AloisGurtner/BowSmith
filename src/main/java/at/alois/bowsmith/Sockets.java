@@ -16,7 +16,7 @@ final class Sockets {
     int level(Template type){int i=index(type);return i<0?0:Template.level(xp[i]);}
     void attach(int i,double value,int stored) {
         token[i]=UUID.randomUUID().toString();
-        xp[i]=Math.clamp(value,0,8000);
+        xp[i]=Double.isFinite(value)?Math.clamp(value,0,8000):0;
         if(slots[i].equals("REAPER")) souls=Math.max(stored,0);
     }
     boolean identify() {

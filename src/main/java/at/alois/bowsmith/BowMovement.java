@@ -3,6 +3,8 @@ package at.alois.bowsmith;
 import io.papermc.paper.datacomponent.item.UseEffects;
 import io.papermc.paper.event.player.PlayerInventorySlotChangeEvent;
 import org.bukkit.*;
+import java.util.*;
+import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.entity.Player;
 import org.bukkit.event.*;
 import org.bukkit.event.player.PlayerJoinEvent;
@@ -56,10 +58,26 @@ final class BowMovement implements Listener {
         for(int i=0;i<p.getInventory().getSize();i++) update(p,i);
     }
     @EventHandler public void join(PlayerJoinEvent e) { migrate(e.getPlayer()); }
+    final Map<UUID,BitSet> pending=new HashMap<>();
+    @EventHandler public void quit(PlayerQuitEvent e){pending.remove(e.getPlayer().getUniqueId());}
     @EventHandler public void change(PlayerInventorySlotChangeEvent e) {
         if(!e.getNewItemStack().hasItemMeta()) return;
         int slot=e.getSlot();
         Player p=e.getPlayer();
-        Bukkit.getScheduler().runTask(plugin,()->{ if(p.isOnline()) update(p,slot); });
+        if(slot<0 || slot>=p.getInventory().getSize())return;
+        Material type=e.getNewItemStack().getType();
+        if(type!=Material.BOW && type!=Material.DISC_FRAGMENT_5 && type!=Material.CLOCK && type!=Material.RECOVERY_COMPASS && type!=BowSmith.BASE &&
+           type!=Material.NETHERITE_UPGRADE_SMITHING_TEMPLATE && !type.name().endsWith("_DYE"))return;
+        var id=p.getUniqueId();
+        var existing=pending.get(id);
+        if(existing!=null){existing.set(slot);return;}
+        var batch=new BitSet();
+        batch.set(slot);
+        pending.put(id,batch);
+        Bukkit.getScheduler().runTask(plugin,()->{
+            if(pending.get(id)!=batch)return;
+            pending.remove(id);
+            if(p.isOnline())batch.stream().forEach(i->update(p,i));
+        });
     }
 }

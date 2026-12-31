@@ -1,5 +1,16 @@
 # BowSmith releases
 
+## v0.13.0 · Public beta
+
+Changes since 0.9.1
+
+- Added Hook, Signal Fire and Ironclad, bringing the total to 22 templates.
+- Added bow inlays, legendary reliefs, gem settings and wall-mounted crystal skins.
+- Updated the Fletching Table, guide, progression, advancements and combat balance.
+- Added operator settings, a creative catalogue and optional skeleton upgrades.
+- Changed the Geode Finder to a clock while preserving 128 scans and a three-second cooldown.
+- Pinned the automatic resource pack to the matching download. Existing custom URLs and explicit checksums stay untouched.
+
 ## v0.9.1 · Public beta
 
 Explore 19 bow templates, eight gemstone types and the Fletching Guide. This beta includes a server resource pack manager.

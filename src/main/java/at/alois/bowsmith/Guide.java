@@ -43,7 +43,7 @@ final class Guide implements InventoryHolder {
         return it;
     }
     static ItemStack help(){
-        var it=icon(BOOK,"Fletching Guide","› Click for help and recipes");
+        var it=icon(BOOK,"Fletching Guide","Drag or shift-click to insert.","Click an upgrade to remove it.");
         it.editMeta(m->Visuals.model(m,"help"));
         return it;
     }
@@ -78,7 +78,7 @@ final class Guide implements InventoryHolder {
     }
     private void start(){
         page(BOW,"Getting Started","Read from left to right.");
-        inv.setItem(19,icon(FLETCHING_TABLE,"1 • Select a bow","Right-click a Fletching Table.","Hold a bow or click one in your inventory.","Your bow stays in its original slot."));
+        inv.setItem(19,icon(FLETCHING_TABLE,"1 • Select a bow","Right-click a Fletching Table.","Sneak to use your held item instead.","Hold a bow or click one in your inventory.","Your bow stays in its original slot."));
         link(21,icon(PAPER,"2 • Choose effects","Left slots hold two different templates.","Only one can be legendary.","› Browse templates"),this::templates);
         link(23,icon(EMERALD,"3 • Tune your stats","Right slots hold two optional gems.","Matching gems can stack their bonuses.","› Compare gems"),this::gems);
         inv.setItem(25,icon(ARROW,"4 • Install or remove","Shift-click to insert automatically.","Or drop an upgrade into a matching slot.","Click an installed upgrade to take it back.","Changes are saved immediately."));
@@ -100,6 +100,9 @@ final class Guide implements InventoryHolder {
             case HARVEST,REAPER->"Nether Fortresses";
             case GOLD->"Bastion Remnants";
             case LEV->"End City Towers";
+            case HOOK->"Fishing · Enchanted Books";
+            case SIGNAL->"Abandoned Camps";
+            case IRON->"Villages";
             case HEAVY->"End Ships";
             case VOID->"End Cities and Ships";
         };
@@ -108,7 +111,7 @@ final class Guide implements InventoryHolder {
         page(PAPER,"Bow Templates","Bottom row • Legendary","› Select a template to compare levels");
         int ordinary=0,rare=0;
         for(var t:Template.values()){
-            int slot=t.legendary()?39+rare++:9+ordinary+(ordinary/8)+(ordinary%8>=4?1:0);
+            int slot=t.legendary()?39+rare++:ordinary>=16?30+ordinary-16:9+ordinary+(ordinary/8)+(ordinary%8>=4?1:0);
             if(!t.legendary())ordinary++;
             var it=plugin.item(t.id());
             it.editMeta(m->{
@@ -129,7 +132,7 @@ final class Guide implements InventoryHolder {
             lines.add(Template.threshold(lv)+" total XP");
             inv.setItem(18+2*(lv-1),label(it,t.name+" "+Template.ROMAN[lv],lines.toArray(String[]::new)));
         }
-        inv.setItem(38,icon(CHEST,location(t),String.format(Locale.ROOT,"%.2f%% per eligible loot roll",plugin.treasure.percent(t)),"Each roll is independent."));
+        inv.setItem(38,icon(t==Template.HOOK?FISHING_ROD:CHEST,location(t),String.format(Locale.ROOT,t==Template.HOOK?"%.2f%% bonus per enchanted book":"%.2f%% per eligible loot roll",plugin.treasure.percent(t)),"Each roll is independent."));
         link(40,icon(EXPERIENCE_BOTTLE,"Level up","› How XP works"),this::xp);
         if(!t.legendary())link(42,icon(CRAFTING_TABLE,"Copy this template","› View recipe"),()->copy(t));
         else if(t==Template.REAPER)inv.setItem(42,icon(SOUL_LANTERN,"Spirit arrows","Unlock 1 to 5 spirits at","0, 25, 100, 500 and 2,500 souls.","Full draw fires all ready spirits.","One spirit starts recharging per volley."));
@@ -151,6 +154,7 @@ final class Guide implements InventoryHolder {
             if(i<3)link(28+i*2,icon(CRAFTING_TABLE,"Craft "+Gem.QUALITY[i+1]+" "+g.title,"› Show the recipe"),()->upgrade(g,q));
         }
         inv.setItem(34,icon(NETHER_STAR,"Pristine","Maximum bonus. No penalty."));
+        if(g==Gem.AQUAMARINE)inv.setItem(33,icon(ARROW,"Tailwind","Extra arrow damage grows from 20 to 60 blocks.","Horizontal distance only. Both gems stack."));
     }
     private void recipes(){
         page(CRAFTING_TABLE,"Crafting Recipes","Choose an ingredient to get started.");
@@ -158,7 +162,7 @@ final class Guide implements InventoryHolder {
             page(PAPER,"Copy a template","› Select a template to see its recipe");
             int i=0;
             for(var t:Template.values())if(!t.legendary()){
-                int slot=18+i+i/8+(i%8>=4?1:0);i++;
+                int slot=i>=16?39+i-16:18+i+i/8+(i%8>=4?1:0);i++;
                 link(slot,label(plugin.item(t.id()),t.name,"› View recipe"),()->copy(t));
             }
         });
@@ -166,7 +170,7 @@ final class Guide implements InventoryHolder {
     }
     private void copy(Template t){
         page(CRAFTING_TABLE,"Copy • "+t.name,"Use this exact pattern.","The original keeps its XP.");
-        for(int slot:GRID)inv.setItem(slot,new ItemStack(DIAMOND_BLOCK));
+        for(int i=0;i<9;i++)inv.setItem(GRID[i],new ItemStack(Copies.ingredient(t,i)));
         inv.setItem(GRID[1],plugin.item(t.id()));
         inv.setItem(GRID[4],new ItemStack(Material.valueOf(t.ingredient)));
         inv.setItem(23,icon(ARROW,"Craft one copy","Keep one inventory slot free.","Use an empty cursor."));
@@ -188,14 +192,14 @@ final class Guide implements InventoryHolder {
         }
         inv.setItem(29,icon(ARROW,"Survival combat","Deal damage and land killing blows.","A typical hostile gives 0.5 XP per HP","plus 3 XP for the kill.","PvP and command spawns give no XP."));
         inv.setItem(31,icon(DRAGON_HEAD,"Boss participation","Deal at least this much damage","and stay online until the boss dies.","Warden • 100 HP for 10 XP","Wither • 50 HP for 150 XP","Ender Dragon • 40 HP for 250 XP"));
-        inv.setItem(33,icon(CLOCK,"Repeated kills","Spawner mobs give at most 25%.","After 20 local kills in five minutes,","each kill earns a smaller share.","Non-boss XP budget • 390 maximum","+65 XP per minute"));
+        inv.setItem(33,icon(CLOCK,"Repeated kills","Spawner mobs give at most 25%.","After 50 local kills in five minutes,","each kill earns a smaller share.","Non-boss XP budget • 390 maximum","+130 XP per minute"));
     }
     private void geodes(){
         page(AMETHYST_BLOCK,"Geodes & Exploration","Explore new Overworld terrain.");
         inv.setItem(19,icon(AMETHYST_CLUSTER,"Amethyst geodes","Look for small cores on floors and walls.","A suitable geode has 2–3 colored cores","of one type and one white Prism core."));
         inv.setItem(21,label(plugin.finder.item(),"Geode Finder","Trade with a level 3+ Fletcher.","Base price • 16 emeralds + 1 compass","Right-click in your main hand.","128 scans • 3s cooldown"));
         inv.setItem(23,icon(COMPASS,"Read the signal","Searches loaded terrain within 128 blocks.","The arrow is relative to your facing.","↓ means behind you. Below means deeper.","A higher chime means you are closer."));
-        inv.setItem(25,icon(IRON_PICKAXE,"Mine carefully","Use iron, diamond or netherite.","Other tools destroy the core without loot.","Keep the same tool until it breaks the core."));
+        inv.setItem(25,icon(IRON_PICKAXE,"Mine carefully","Use iron, diamond or netherite.","Other tools destroy the core without loot.","Keep the same tool until it breaks the core.","Fortune increases all gem drops.","Silk Touch gives one gem."));
         link(40,label(plugin.item("WHITE"),"Prism Gem","› Browse gem upgrades"),this::gems);
     }
     private void broken(){

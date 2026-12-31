@@ -31,7 +31,7 @@ final class Finder implements Listener {
     }
     boolean cooling(UUID id){return cooling.contains(id);}
     ItemStack item(){
-        var stack=new ItemStack(Material.RECOVERY_COMPASS);
+        var stack=new ItemStack(Material.CLOCK);
         configure(stack);
         return stack;
     }
@@ -39,13 +39,14 @@ final class Finder implements Listener {
         stack.editMeta(Damageable.class,m->{
             m.setMaxStackSize(1);
             m.setMaxDamage(USES);
-            charges(m,USES);
+            charges(m,Math.clamp(scans(m),1,USES));
             var cooldown=m.getUseCooldown();
             cooldown.setCooldownGroup(key);
             cooldown.setCooldownSeconds(TICKS/20f);
             m.setUseCooldown(cooldown);
             m.itemName(text("Geode Finder",LIGHT_PURPLE));
-            m.setItemModel(NamespacedKey.minecraft("amethyst_shard"));
+            m.setItemModel(null);
+            m.setEnchantmentGlintOverride(true);
             Visuals.model(m,"geode_finder");
             m.getPersistentDataContainer().set(key,PersistentDataType.BYTE,(byte)1);
         });
@@ -61,8 +62,15 @@ final class Finder implements Listener {
             text("Scans: "+left+"/"+USES,left<=12?RED:AQUA).decoration(ITALIC,false)));
     }
     boolean isFinder(ItemStack stack){
-        return stack!=null && stack.getType()==Material.RECOVERY_COMPASS && stack.hasItemMeta()
+        return stack!=null && (stack.getType()==Material.CLOCK || stack.getType()==Material.RECOVERY_COMPASS) && stack.hasItemMeta()
             && stack.getItemMeta().getPersistentDataContainer().has(key,PersistentDataType.BYTE);
+    }
+    ItemStack migrate(ItemStack legacy){
+        if(!isFinder(legacy) || legacy.getType()==Material.CLOCK || legacy.getAmount()!=1)return null;
+        var updated=new ItemStack(Material.CLOCK);
+        updated.setItemMeta(legacy.getItemMeta());
+        configure(updated);
+        return updated;
     }
     MerchantRecipe trade(){
         var offer=new MerchantRecipe(item(),0,3,true,10,.05f);
@@ -82,7 +90,7 @@ final class Finder implements Listener {
         for(int i=0;i<offers.size();i++){
             var old=offers.get(i);
             if(!isFinder(old.getResult()))continue;
-            if(old.getResult().getItemMeta().hasUseCooldown())return false;
+            if(old.getResult().getType()==Material.CLOCK && old.getResult().getItemMeta().hasUseCooldown())return false;
             var updated=new MerchantRecipe(item(),old.getUses(),old.getMaxUses(),old.hasExperienceReward(),
                 old.getVillagerExperience(),old.getPriceMultiplier(),old.getDemand(),old.getSpecialPrice(),old.shouldIgnoreDiscounts());
             updated.setIngredients(old.getIngredients());
@@ -152,7 +160,7 @@ final class Finder implements Listener {
         var inv=p.getInventory();
         var held=inv.getItemInMainHand();
         if(!isFinder(held))return;
-        if(!held.getItemMeta().hasUseCooldown()){
+        if(held.getType()!=Material.CLOCK || !held.getItemMeta().hasUseCooldown()){
             // A legacy stack can hold multiple finders. Never overwrite the extras.
             if(held.getAmount()>1){
                 int free=inv.firstEmpty();
@@ -160,7 +168,8 @@ final class Finder implements Listener {
                 inv.setItem(free,held.asQuantity(held.getAmount()-1));
                 held=held.asQuantity(1);
             }
-            configure(held);
+            if(held.getType()==Material.CLOCK)configure(held);
+            else held=migrate(held);
             inv.setItemInMainHand(held);
         }
         cooling.add(uuid);
@@ -184,6 +193,7 @@ final class Finder implements Listener {
             Audio.local(p,"block.note_block.hat",.3,.7);
             return;
         }
+        plugin.milestones.grant(p,Milestones.Goal.SENSE);
         var target=core.getLocation().add(.5,.5,.5);
         p.sendActionBar(text(signal(from,target),LIGHT_PURPLE));
         Audio.local(p,"block.amethyst_block.hit",.55,.7+1.2*(1-from.distance(target)/RANGE));

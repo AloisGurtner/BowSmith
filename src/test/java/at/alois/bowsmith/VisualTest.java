@@ -38,7 +38,7 @@ class VisualTest {
             assertTrue(found,key);
             assertTrue(Files.exists(Path.of("pack/assets/bowsmith/textures/item/"+key.substring(9)+".png")));
         }
-        assertEquals(52,seen.size());
+        assertEquals(55,seen.size());
     }
 
     @Test void upgradePreviousGemStacks(){

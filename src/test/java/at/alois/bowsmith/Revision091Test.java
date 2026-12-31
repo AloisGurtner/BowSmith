@@ -41,7 +41,8 @@ class Revision091Test {
     }
     @Test void packModesAndHash()throws Exception{
         var c=b.getConfig();
-        assertNull(b.packs.request);
+        assertNotNull(b.packs.request);
+        assertFalse(b.packs.request.required());assertTrue(b.packs.request.packs().getFirst().uri().toString().contains("/downloads/BowSmith-0.13.0-Resources.zip"));
         c.set("resource-pack.url","https://example.org/bow.zip");
         b.packs.refresh();
         var request=b.packs.request;
@@ -61,6 +62,7 @@ class Revision091Test {
         b.packs.refresh();assertNull(b.packs.request);
     }
     @Test void publicPackOnly(){
+        b.getConfig().set("resource-pack.mode","DISABLED");b.packs.refresh();
         p.setOp(false);
         assertTrue(p.performCommand("bow pack"));
         assertTrue(p.nextMessage().contains("inactive"));

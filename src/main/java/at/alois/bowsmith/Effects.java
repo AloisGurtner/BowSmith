@@ -30,7 +30,7 @@ final class Effects implements Listener {
         if(p==null || p.equals(t)||t.isDead()||!t.isValid()||t.isInvulnerable() || !(t instanceof Mob || t instanceof Player))return false;
         if(t instanceof Tameable pet && pet.isTamed()) return false;
         if(t instanceof Player other) {
-            if(!t.getWorld().getPVP() || other.getGameMode()==GameMode.CREATIVE || other.getGameMode()==GameMode.SPECTATOR)return false;
+            if(plugin.admin.protectedTarget(p,other) || !t.getWorld().getPVP() || other.getGameMode()==GameMode.CREATIVE || other.getGameMode()==GameMode.SPECTATOR)return false;
             var team=p.getScoreboard().getEntryTeam(p.getName());
             if(team!=null && team.hasEntry(other.getName())) return false;
         }
@@ -129,6 +129,7 @@ final class Effects implements Listener {
             if(Audio.allow(s,"vortex"))Audio.world(at,"block.conduit.activate",.77,.5);
         }
         int best=Math.max(tide,Math.max(gust,sh));
+        if(s.lv(SIGNAL)>0)combat.extras.ignite(s,at);
         if(best==0)return;
         if(tide>0) {
             world.spawnParticle(Particle.SPLASH,at,40,1,.25,1,.08);
@@ -172,9 +173,13 @@ final class Effects implements Listener {
                 var out=t.getLocation().subtract(at).toVector().setY(0);
                 if(out.lengthSquared()>.001) impulse.add(out.normalize().multiply((.2+.1*tide)*s.effectPower()*s.force));
             }
-            if(gust>0 && distance<=1+.5*gust) {
+            if(gust>0 && distance<=1+.5*gust && !combat.extras.lifting(s,t)) {
                 launch|=self;
                 impulse.setY(Ballistics.gust(gust,t.getUniqueId().equals(direct))*s.effectPower());
+            }
+            if(s.impulses!=null && impulse.lengthSquared()>0){
+                double strength=impulse.length();
+                impulse.multiply(s.impulses.take(t.getUniqueId(),strength)/strength);
             }
             if(impulse.lengthSquared()>0)t.setVelocity(t.getVelocity().add(impulse));
         }
@@ -192,7 +197,7 @@ final class Effects implements Listener {
             if(n<c.visibleUntil && Bukkit.getEntity(id) instanceof LivingEntity t && !t.isDead())
                 t.getWorld().spawnParticle(Particle.WITCH,t.getLocation().add(0,t.getHeight()*.6,0),2,.24,.25,.24,.005);
         });
-        for(var entry:new ArrayList<>(cold.entrySet())){
+        if(!cold.isEmpty())for(var entry:new ArrayList<>(cold.entrySet())){
             var id=entry.getKey();
             Chill c=entry.getValue();
             if(!(Bukkit.getEntity(id) instanceof LivingEntity t) || t.isDead() || t.getFireTicks()>0) {

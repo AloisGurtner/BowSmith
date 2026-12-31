@@ -62,7 +62,7 @@ final class Treasure implements Listener {
         return 100*Template.perChest(Double.isFinite(target)?target:t.target,rolls);
     }
     boolean roll(Template t){
-        return ThreadLocalRandom.current().nextDouble(100)<percent(t);
+        return plugin.admin.on(Admin.Switch.LOOT) && plugin.admin.allowed(t) && ThreadLocalRandom.current().nextDouble(100)<percent(t);
     }
     void debug(Location loc,String message){
         if(plugin.debug.isEmpty())return;
@@ -81,6 +81,16 @@ final class Treasure implements Listener {
             items.add(plugin.item(t.id()));
         }
         debug(e.getLootContext().getLocation(),e.getLootTable().getKey()+" → "+t.name+" "+String.format(Locale.ROOT,"%.2f",percent(t))+"% "+(win?"added":"miss"));
+    }
+    @EventHandler(priority=EventPriority.MONITOR,ignoreCancelled=true)
+    public void fish(org.bukkit.event.player.PlayerFishEvent e){
+        if(e.getState()!=org.bukkit.event.player.PlayerFishEvent.State.CAUGHT_FISH
+            || !(e.getCaught() instanceof org.bukkit.entity.Item caught)
+            || caught.getItemStack().getType()!=Material.ENCHANTED_BOOK
+            || !plugin.admin.on(Admin.Switch.FISHING) || !plugin.admin.allowed(HOOK)
+            || ThreadLocalRandom.current().nextDouble(100)>=percent(HOOK))return;
+        Player p=e.getPlayer();
+        p.getWorld().dropItem(p.getLocation(),plugin.item(HOOK.id())).setPickupDelay(0);
     }
     static void compact(List<org.bukkit.inventory.ItemStack> items){
         for(int i=0;i<items.size();i++){
@@ -108,8 +118,11 @@ final class Treasure implements Listener {
         return false;
     }
     static List<Template> tables(String key,boolean ship){
+        if(key.startsWith("chests/village/village_"))return List.of(IRON);
         if(key.startsWith("chests/trial_chambers/"))return List.of(GUST);
         return switch(key){
+            case "chests/abandoned_camp_common_chest","chests/abandoned_camp_secret_chest",
+                 "barrels/abandoned_camp_barrel" -> List.of(SIGNAL);
             case "chests/underwater_ruin_big","chests/underwater_ruin_small" -> List.of(TIDAL);
             case "chests/shipwreck_treasure","chests/shipwreck_map","chests/shipwreck_supply" -> List.of(SHATTER);
             case "chests/desert_pyramid" -> List.of(HOUR);

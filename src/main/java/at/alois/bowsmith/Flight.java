@@ -16,6 +16,7 @@ final class Flight implements Listener {
     Shot get(Entity a){return shots.get(a.getUniqueId());}
     void register(AbstractArrow a,Shot s){
         shots.put(a.getUniqueId(),s);
+        if(s.sonic)s.waveStart=a.getLocation();
         if(s.quiet()) a.setSilent(true);
     }
     void aim(Player p,AbstractArrow arrow,Shot s){
@@ -40,8 +41,15 @@ final class Flight implements Listener {
             for(int i=0;i<5;i++)p.getWorld().spawnParticle(Particle.END_ROD,point.add(selected.clone().multiply(.35)),1,.03,.03,.03,0);
         }
     }
+    static boolean trail(int active,int tick,int entity){
+        return active<=48 || ((tick^entity)&1)==0;
+    }
     void tick(){
+        if(shots.isEmpty())return;
+        int active=shots.size();
         int now=Bukkit.getCurrentTick();
+        // Damage callbacks may modify shots. Process the wave outside the map iterator.
+        List<AbstractArrow> waves=new ArrayList<>();
         shots.entrySet().removeIf(entry->{
             var s=entry.getValue();
             if(!(Bukkit.getEntity(entry.getKey()) instanceof AbstractArrow a) || !a.isValid())return true;
@@ -49,9 +57,9 @@ final class Flight implements Listener {
                 if(s.spirit)a.remove();
                 return true;
             }
-            if(s.spirit && !s.quiet())a.getWorld().spawnParticle(Particle.SOUL_FIRE_FLAME,a.getLocation(),1,0,0,0,0);
+            if(s.spirit && trail(active,now,a.getEntityId()) && !s.quiet())a.getWorld().spawnParticle(Particle.SOUL_FIRE_FLAME,a.getLocation(),1,0,0,0,0);
             s.peakY=Math.max(s.peakY,a.getY());
-            if(s.sonic) a.getWorld().spawnParticle(Particle.SONIC_BOOM,a.getLocation(),1,0,0,0,0);
+            if(s.sonic && !s.spent())waves.add(a);
             if(!a.isInWater() && a.hasGravity() && a.getTicksLived()>0 &&
                 (s.stats.lift()!=0 || s.stats.drag()!=1)) {
                 var v=a.getVelocity();
@@ -60,6 +68,13 @@ final class Flight implements Listener {
             }
             return false;
         });
+        for(var arrow:waves){
+            var shot=get(arrow);
+            if(shot==null || !arrow.isValid() || shot.finished)continue;
+            var end=arrow.getLocation();
+            if(!SonicWave.sweep(combat,arrow,shot,end))
+                SonicWave.visual(end,arrow.getVelocity(),arrow.getTicksLived());
+        }
     }
     @EventHandler(priority=EventPriority.HIGH,ignoreCancelled=true)
     public void collision(ProjectileHitEvent e){
@@ -68,7 +83,8 @@ final class Flight implements Listener {
         if(s==null || s.finished)return;
         if(e.getHitEntity()!=null) {
             Entity t=e.getHitEntity();
-            if(s.hits.contains(t.getUniqueId())) {e.setCancelled(true);return;}
+            if(s.blocked(t) || (t instanceof Player victim && combat.plugin.admin.protectedTarget(s.player(),victim))) {e.setCancelled(true);return;}
+            if(s.sonic)s.waveStart=a.getLocation();
             if(t instanceof Player p && Effects.front(p,a.getVelocity())){
                 if(s.sonic) a.setPierceLevel(Math.max(1,a.getPierceLevel()));
                 else combat.effects.block(s,p);
@@ -94,6 +110,7 @@ final class Flight implements Listener {
             var trace=block.rayTrace(from,v,v.length()+1,FluidCollisionMode.NEVER);
             if(trace!=null) at=trace.getHitPosition().toLocation(a.getWorld());
         }
+        if(s.sonic && SonicWave.sweep(combat,a,s,at)){e.setCancelled(true);return;}
         Vector normal=face==null?new Vector(0,1,0):face.getDirection();
         var outside=at.clone().add(normal.clone().multiply(.07));
         if(v.lengthSquared()>.001) {
@@ -133,9 +150,10 @@ final class Flight implements Listener {
         Location point=exit.position().toLocation(world);
         if(!redirect(e,a,s,point,v,1))return false;
         s.walls+=exit.cost();
-        if(unrestricted==0)Audio.phase(s,hit,point);
+        if(unrestricted==0){s.phased=true;Audio.phase(s,hit,point);}
         if(unrestricted==0)s.retained*=Ballistics.phaseLoss(exit.cost(),s.power());
-        world.spawnParticle(s.sonic?Particle.SONIC_BOOM:Particle.PORTAL,point,s.sonic?1:10,.12,.12,.12,.12);
+        if(s.sonic)SonicWave.visual(point,v,org.bukkit.Bukkit.getCurrentTick());
+        else world.spawnParticle(Particle.PORTAL,point,10,.12,.12,.12,.12);
         return true;
     }
     private boolean redirect(ProjectileHitEvent event,AbstractArrow old,Shot s,Location where,Vector velocity,double speed){

@@ -6,7 +6,8 @@ final class Stats {
     static final Map<String,String> NAMES = new HashMap<>();
     static {for(var t:Template.values()) NAMES.put(t.id(),t.name);}
     final Sockets slots;
-    private final int[] modifiers = new int[Gem.Stat.values().length];
+    private static final int STAT_COUNT=Gem.Stat.values().length;
+    private final int[] modifiers = new int[STAT_COUNT];
     Stats(Sockets slots) {
         this.slots=slots;
         for(int i=2;i<4;i++) {
@@ -18,13 +19,14 @@ final class Stats {
             modifiers[gem.penalty.ordinal()]-=gem.minus(q);
         }
     }
-    boolean has(String id) { return slots.get(0).equals(id) || slots.get(1).equals(id); }
     int percent(Gem.Stat stat) { return modifiers[stat.ordinal()]; }
     double factor(Gem.Stat stat) { return 1+percent(stat)/100.0; }
     int lv(Template t){return slots.level(t);}
     double power(){return factor(EFFECT);}
     double damage(){return factor(DAMAGE);}
     double armor(double reduction) { return reduction*(1-percent(ARMOR)/100.0); }
+    int windMax(){return percent(DRAG)/10;}
+    double windBonus(double range){return windMax()*.01*Math.clamp((range-20)/40,0,1);}
     double drag() { return (0.99+Math.min(1,percent(DRAG)/100.0)*0.01)/0.99; }
     double lift() { return 0.05*percent(GRAVITY)/100.0; }
     int chargeTicks(Template t){

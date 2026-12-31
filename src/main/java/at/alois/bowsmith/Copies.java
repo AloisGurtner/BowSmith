@@ -20,21 +20,24 @@ final class Copies implements Listener {
         for(Template t:Template.values()) if(!t.legendary()){
             var key=key(plugin,t);
             var recipe=new ShapedRecipe(key,plugin.item(t.id()));
-            recipe.shape("DTD","DSD","DDD");
-            recipe.setIngredient('D',Material.DIAMOND_BLOCK);
+            recipe.shape("DTD","DSD","BBB");
+            recipe.setIngredient('D',Material.DIAMOND);
+            recipe.setIngredient('B',Material.DIAMOND_BLOCK);
             recipe.setIngredient('T',BowSmith.BASE);
             recipe.setIngredient('S',Material.valueOf(t.ingredient));
             if(Bukkit.addRecipe(recipe)) plugin.workshop.recipes.add(key);
         }
     }
+    static Material ingredient(Template t,int i){return i==1?BowSmith.BASE:i==4?Material.valueOf(t.ingredient):i>=6?Material.DIAMOND_BLOCK:Material.DIAMOND;}
     Template validate(Recipe recipe,ItemStack[] grid) {
         if(grid.length!=9 || !own(recipe)) return null;
         var t=Template.by(plugin.tag(grid[1]));
         if(t==null || t.legendary() || !key(plugin,t).equals(((Keyed)recipe).getKey())) return null;
         for(int i=0;i<9;i++) if(i!=1) {
             var it=grid[i];
-            if(it==null || it.getAmount()<1 || it.getType()!=(i==4?Material.valueOf(t.ingredient):Material.DIAMOND_BLOCK)
-                || !plugin.tag(it).isEmpty()) return null;
+            if(it==null || it.getAmount()<1 || it.getType()!=ingredient(t,i)
+                || plugin.reserved(it)) return null;
+            if(it.getType()==Material.FISHING_ROD && !it.isSimilar(new ItemStack(Material.FISHING_ROD)))return null;
             if(it.getItemMeta() instanceof CrossbowMeta cross && cross.hasChargedProjectiles()) return null;
         }
         return t;
@@ -52,6 +55,7 @@ final class Copies implements Listener {
         var grid=e.getInventory().getMatrix();
         var type=validate(e.getRecipe(),grid);
         if(type==null || !(e.getWhoClicked() instanceof Player p) || !e.getCursor().getType().isAir()
+            || !p.isOnline() || !p.getOpenInventory().getTopInventory().equals(e.getView().getTopInventory())
             || p.getGameMode()==GameMode.SPECTATOR || !(e.isLeftClick()||e.isRightClick())) return;
         int free=p.getInventory().firstEmpty();
         if(free<0){p.sendMessage("Free one inventory slot for the copy.");return;}
@@ -59,6 +63,7 @@ final class Copies implements Listener {
         for(int i=0;i<9;i++) if(i!=1) grid[i]=grid[i].getAmount()==1?null:grid[i].asQuantity(grid[i].getAmount()-1);
         e.getInventory().setMatrix(grid);
         p.getInventory().setItem(free,copy);
-        Bukkit.getScheduler().runTask(plugin,p::updateInventory);
+        plugin.milestones.grant(p,Milestones.Goal.COPY);
+        Bukkit.getScheduler().runTask(plugin,()->{if(p.isOnline())p.updateInventory();});
     }
 }

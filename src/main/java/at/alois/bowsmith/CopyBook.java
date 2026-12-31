@@ -58,7 +58,7 @@ final class CopyBook implements Listener {
             if(slot==1){
                 next[1]=take(pool,s->s.getType()==BowSmith.BASE&&plugin.tag(s).equals(t.id()));
             }else{
-                var material=slot==4?Material.valueOf(t.ingredient):Material.DIAMOND_BLOCK;
+                var material=Copies.ingredient(t,slot);
                 var plain=new ItemStack(material);
                 next[slot]=take(pool,s->s.isSimilar(plain)
                         && !(s.getItemMeta() instanceof CrossbowMeta c && c.hasChargedProjectiles()));
@@ -120,7 +120,7 @@ final class CopyBook implements Listener {
             player.updateInventory();
         }
         if(!plan.ready() && !CopyPreview.send(player,plugin.item(type.id()),Material.valueOf(type.ingredient))){
-            player.sendActionBar(Details.line(type.name+" + "+type.ingredient.toLowerCase(Locale.ROOT).replace('_',' ')+" + 7 diamond blocks",
+            player.sendActionBar(Details.line(type.name+" + "+type.ingredient.toLowerCase(Locale.ROOT).replace('_',' ')+" + 3 diamond blocks + 4 diamonds",
                 net.kyori.adventure.text.format.NamedTextColor.YELLOW));
         }
     }

@@ -83,7 +83,7 @@ class BrokenTest {
         assertFalse(broken.getType()==Material.BOW);
         assertTrue(plugin.reserved(broken));
         assertNull(plugin.translated(broken));
-        assertEquals(NamespacedKey.minecraft("bow"),broken.getItemMeta().getItemModel());
+        assertEquals(NamespacedKey.minecraft("stick"),broken.getItemMeta().getItemModel());
         open();
         take(0);
         assertTrue(inv.getItem(0)==null || inv.getItem(0).isEmpty());

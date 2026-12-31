@@ -54,11 +54,14 @@ final class Reaper {
         int slots=capacity(bow.souls),n=ready(times,slots,now);
         long left=Long.MAX_VALUE;
         for(int i=0;i<slots;i++)if(times[i]>now)left=Math.min(left,times[i]-now);
-        if(n>0 && Bukkit.getCurrentTick()%3==0){
+        int tick=Bukkit.getCurrentTick();
+        if(n>0 && tick%3==0){
+            var eye=p.getEyeLocation();
+            boolean sneaking=p.isSneaking();
             for(int i=0;i<n;i++){
-                var at=hover(p.getEyeLocation(),i,n,Bukkit.getCurrentTick());
+                var at=hover(eye,i,n,tick);
                 var axis=at.getDirection();
-                if(p.isSneaking()) outline(p,at);
+                if(sneaking) outline(p,at);
                 else for(int j=0;j<3;j++)
                     p.getWorld().spawnParticle(Particle.DUST,at.clone().add(axis.clone().multiply(.12*j)),1,0,0,0,0,BLUE);
                 p.getWorld().spawnParticle(Particle.DUST,at.clone().add(axis.multiply(.36)),1,0,0,0,0,ICE);
@@ -177,6 +180,7 @@ final class Reaper {
         if(!parent.quiet())Audio.world(parent.start,"entity.vex.charge",.15,1.2);
         var random=java.util.concurrent.ThreadLocalRandom.current();
         double yaw=Math.toRadians(p.getEyeLocation().getYaw());
+        if(parent.lv(Template.GUST)>0 || parent.lv(Template.TIDAL)>0)parent.impulses=new VolleyImpulse();
         for(int i=0;i<n;i++){
             var at=positions.get(p,i,n);
 
@@ -192,9 +196,9 @@ final class Reaper {
                 a.setPersistent(false);
             });
             if(!arrow.isValid())continue;
-            var shot=new Shot(p,arrow,parent.stats,parent.bonus,false,false);
-            shot.spirit=true;
-            shot.audio=parent.audio;
+            var shot=new Shot(p,arrow,parent.stats,parent.bonus,false,false,parent.audio);
+            shot.spirit=true;shot.iron=parent.iron;
+            shot.impulses=parent.impulses;
             shot.gold=parent.gold;
             combat.flight.register(arrow,shot);
         }

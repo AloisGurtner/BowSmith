@@ -17,7 +17,7 @@ class StatsTest {
                     assertEquals(s.encode(),new Sockets(s.encode()).encode());
                     n++;
                 }
-        assertEquals(344064,n);
+        assertEquals(466944,n);
     }
     @Test void weights() {
         for(var g:Gem.values()) {
@@ -44,7 +44,8 @@ class StatsTest {
         assertEquals(15,s.percent(CHARGE));
         assertEquals(1.04,s.damage(),1e-8);
         assertEquals(1,s.lv(Template.CURSE));
-        assertEquals(-8,stats("ONYX:3","").armor(-10),1e-8);
+        assertEquals(-9,stats("ONYX:3","").armor(-10),1e-8);
+        assertEquals(-8,stats("ONYX:3","ONYX:3").armor(-10),1e-8);
         assertEquals(0.035,stats("AMBER:3","AMBER:3").lift(),1e-8);
         assertEquals(1,stats("AQUAMARINE:3","AQUAMARINE:3").drag()*0.99,1e-8);
         assertEquals(1.25,stats("AMETHYST:3","").power(),1e-8);

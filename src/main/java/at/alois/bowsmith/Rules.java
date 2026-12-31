@@ -4,6 +4,12 @@ import java.util.function.IntPredicate;
 import java.util.function.IntToDoubleFunction;
 
 final class Rules {
+    // Vanilla ore bonus. Rolls 0 and 1 both award one gem.
+    static int gemCount(int fortune, boolean silk, java.util.random.RandomGenerator rng) {
+        if (silk || fortune <= 0) return 1;
+        return Math.max(1, rng.nextInt(Math.min(3, fortune) + 2));
+    }
+
     static int miningTicks(String tool) {
         return switch(tool) {
             case "IRON_PICKAXE" -> 80;
