@@ -1,4 +1,4 @@
-<img src="pack/pack.png" align="right" width="104" alt="BowSmith bow">
+<img src="docs/BowSmith-Logo.png" align="right" width="112" alt="BowSmith bow with Void Walker, Frostbite and two Blood Gems">
 
 # BowSmith
 
