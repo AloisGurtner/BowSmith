@@ -13,9 +13,9 @@ enum Gem {
     AMETHYST("Echo Gem",8,"PURPLE","PURPLE_DYE",Stat.EFFECT,25,Stat.MOVE);
 
     enum Stat {
-        DAMAGE("Damage"), CHARGE("Charge Speed"), SPEED("Arrow Speed"), PUSH("Knockback"),
-        MOVE("Movement While Drawing"), GRAVITY("Gravity Reduction"),
-        ARMOR("Armor Penetration"), DRAG("Drag Reduction"),
+        DAMAGE("Damage"), CHARGE("Ability Charge Speed"), SPEED("Arrow Speed"), PUSH("Knockback"),
+        MOVE("Draw Movement Speed"), GRAVITY("Gravity Reduction"),
+        ARMOR("Armor Penetration"), DRAG("Air Resistance Reduction"),
         EFFECT("Template Power");
         final String label;
         Stat(String label) { this.label=label; }

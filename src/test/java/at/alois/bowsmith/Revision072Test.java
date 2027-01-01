@@ -17,11 +17,11 @@ class Revision072Test {
         s.attach(0,499.9,0);
         s.attach(1,8000,2500);
         var plain=PlainTextComponentSerializer.plainText();
-        assertEquals("✦ Hourglass I  ·  499/500 XP",plain.serialize(Details.lines(s).get(0)));
-        assertEquals("✦ Soul Reaper V  ·  MAX",plain.serialize(Details.lines(s).get(1)));
+        assertEquals("Hourglass I · 499/500 XP",plain.serialize(Details.lines(s).get(0)));
+        assertEquals("Soul Reaper V",plain.serialize(Details.lines(s).get(1)));
         s.xp[0]=500;
         s.clear(1);
-        assertEquals("✦ Hourglass II  ·  500/2000 XP",plain.serialize(Details.lines(s).getFirst()));
+        assertEquals("Hourglass II · 500/2,000 XP",plain.serialize(Details.lines(s).getFirst()));
         assertFalse(plain.serialize(Details.lines(new Sockets(",,JADE:0,")).getFirst()).contains("XP"));
     }
     @Test void spawnRadius(){

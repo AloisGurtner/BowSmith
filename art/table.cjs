@@ -12,7 +12,11 @@ module.exports=function table({gui,pixel,set,rgbaColor}){
  }
  label(49,6,77,8,6);
  label(13,32,50,18,32);
- label(116,32,44,111,32);
+ // Gems, centred above the right pair.
+ const letters=[[14,17,16,23,17,17,14],[0,0,14,17,31,16,14],[0,0,26,21,21,21,21],[0,0,15,16,14,1,30]];
+ letters.forEach((rows,k)=>rows.forEach((bits,y)=>{
+   for(let x=0;x<5;x++)if(bits & (16>>x))dot(122+k*6+x,32+y,ink);
+ }));
  function recess(x,y,w,h){
   rect(x,y,w,h,shade);rect(x+1,y+1,w-1,h-1,white);
   dot(x+w-1,y,mid);dot(x,y+h-1,mid);

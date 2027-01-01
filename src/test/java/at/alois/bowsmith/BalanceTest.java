@@ -15,7 +15,7 @@ import static at.alois.bowsmith.Template.*;
 class BalanceTest {
     @Test void chargeAndCaps(){
         assertEquals(1.54,Ballistics.sonic(5),1e-8);
-        assertEquals(4.08,Ballistics.aim(5),1e-8);
+        assertEquals(26,Ballistics.aim(5),1e-8);
         assertEquals(.36,Ballistics.gust(5,true)/Ballistics.gust(5,false),1e-8);
         assertEquals(70,Ballistics.frost(5));
         assertEquals(0,Charge.percent(-1,40));
@@ -24,7 +24,7 @@ class BalanceTest {
         s.attach(0,8000,0);
         var plain=PlainTextComponentSerializer.plainText();
         String bar=plain.serialize(Charge.display(new Stats(s),40,0));
-        assertTrue(bar.contains("+30.0%") && bar.contains("66%"));
+        assertTrue(bar.contains("+40.0%") && bar.contains("66%"));
         assertTrue(plain.serialize(Charge.display(new Stats(s),60,0)).contains("Ready"));
         assertTrue(plain.serialize(Charge.display(new Stats(new Sockets("SONIC,,,")),60,120)).contains("6s"));
         assertTrue(plain.serialize(Charge.display(new Stats(new Sockets("REAPER,,,")),60,0)).contains("1 spirit arrow"));
@@ -32,8 +32,8 @@ class BalanceTest {
     }
     @Test void frostSelfHit(){
         for(int lv=1;lv<=5;lv++){
-            assertEquals((lv<3?1.5:lv<5?2:2.5)*.875,Ballistics.frostPulse(lv));
-            assertEquals(2.72+.34*(lv-1),Ballistics.aim(lv),1e-8);
+            assertEquals((5+lv)/10.,Ballistics.frostPulse(lv));
+            assertEquals(10+4*(lv-1),Ballistics.aim(lv),1e-8);
             assertEquals(Math.sqrt(.16*(.5+.5*lv)),Ballistics.gust(lv,false),1e-8);
             assertEquals(Ballistics.gust(lv,false)*.72/2,Ballistics.gust(lv,true),1e-8);
         }
@@ -42,7 +42,7 @@ class BalanceTest {
             var plugin=MockBukkit.load(BowSmith.class);
             var p=new org.mockbukkit.mockbukkit.entity.PlayerMock(server,"FrostArcher"){
                 double received;
-                @Override public void damage(double amount){received+=amount;}
+                @Override public void damage(double amount,DamageSource source){assertEquals(DamageType.FREEZE,source.getDamageType());received+=amount;}
             };
             server.addPlayer(p);
             p.openInventory(server.createInventory(null,9));
@@ -54,14 +54,14 @@ class BalanceTest {
             var effects=plugin.combat.effects;
             assertFalse(effects.eligible(p,p));
             effects.frostDamage(shot,p,5);
-            assertEquals(2.1875,p.received);
+            assertEquals(1.0,p.received);
             p.getInventory().setBoots(new ItemStack(Material.LEATHER_BOOTS));
             effects.frostDamage(shot,p,5);
-            assertEquals(2.1875,p.received);
+            assertEquals(1.0,p.received);
             p.getInventory().setBoots(null);
             p.setGameMode(GameMode.CREATIVE);
             effects.frostDamage(shot,p,5);
-            assertEquals(2.1875,p.received);
+            assertEquals(1.0,p.received);
         } finally {MockBukkit.unmock();}
     }
     @Test void zombieKill(){
@@ -101,7 +101,7 @@ class BalanceTest {
             arrow.setVelocity(new org.bukkit.util.Vector(0,1,0));
             var shot=new Shot(p,arrow,new Stats(heavy),0,false,false);
             shot.peakY=shot.start.getY()+15;
-            assertEquals(1.28125,shot.multiplier(shot.start.getY()),1e-8);
+            assertEquals(1.421875,shot.multiplier(shot.start.getY()),1e-8);
             var legacy=new ItemStack(Material.NETHERITE_UPGRADE_SMITHING_TEMPLATE,2);
             legacy.editMeta(meta->{
                 var data=meta.getPersistentDataContainer();

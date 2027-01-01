@@ -32,7 +32,7 @@ class Revision091Test {
         assertFalse(p.hasDiscoveredRecipe(key));
         var view=guide.getInventory();
         assertTrue(view.getItem(13)==null || view.getItem(13).getType().isAir());
-        assertEquals(5,view.all(BowSmith.BASE).size());
+        assertEquals(5,view.all(BowSmith.BASE).values().stream().filter(it->b.tag(it).equals(Template.TIDAL.id())).count());
         var item=b.item(Template.TIDAL.id());
         p.getInventory().setItem(9,item);
         server.getPluginManager().callEvent(new PlayerInventorySlotChangeEvent(p,54,new ItemStack(Material.AIR),item));
@@ -42,7 +42,7 @@ class Revision091Test {
     @Test void packModesAndHash()throws Exception{
         var c=b.getConfig();
         assertNotNull(b.packs.request);
-        assertFalse(b.packs.request.required());assertTrue(b.packs.request.packs().getFirst().uri().toString().contains("/downloads/BowSmith-0.13.0-Resources.zip"));
+        assertFalse(b.packs.request.required());assertTrue(b.packs.request.packs().getFirst().uri().toString().contains("/downloads/BowSmith-0.19.0-Resources.zip"));
         c.set("resource-pack.url","https://example.org/bow.zip");
         b.packs.refresh();
         var request=b.packs.request;

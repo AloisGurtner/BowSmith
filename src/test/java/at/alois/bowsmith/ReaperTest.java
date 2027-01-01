@@ -8,6 +8,17 @@ import org.bukkit.entity.*;
 import org.bukkit.util.Vector;
 
 class ReaperTest {
+    @Test void spiritPowerAndSoulBonus(){
+        double[] expected={0,.20,.21,.22,.23,.25};
+        for(int i=1;i<=5;i++){
+            assertEquals(expected[i],Reaper.damage(i,2500),1e-8);
+            assertEquals(expected[i]+.02,Reaper.damage(i,10000),1e-8);
+        }
+        assertEquals(2,Reaper.arrowBase(2,0));
+        assertEquals(3,Reaper.arrowBase(2,1));
+        assertEquals(4.5,Reaper.arrowBase(2,4));
+        assertEquals(4.5,Math.ceil(2.85*Reaper.arrowBase(2,5))*1.2*Reaper.damage(5,2500),1e-8);
+    }
     @Test void series(){
         long[] times=new long[5];
         for(int i=0;i<6;i++)assertEquals(5-i,Reaper.fire(times,5,5,i*1000));
@@ -26,8 +37,8 @@ class ReaperTest {
         var s=new Sockets("REAPER,B,,");
         s.attach(0,8000,80000);
         assertEquals(80000,new Sockets(s.encode()).souls);
-        assertEquals(.25,Reaper.damage(80000),1e-8);
-        assertEquals(.20,Reaper.damage(0),1e-8);
+        assertEquals(.25,Reaper.damage(1,80000),1e-8);
+        assertEquals(.20,Reaper.damage(1,0),1e-8);
     }
     @Test void budget(){
         double[] state=new double[4];
@@ -104,11 +115,12 @@ class ReaperTest {
             plugin.combat.reaper.launch(p,arrow,parent,(player,i,n)->player.getEyeLocation());
             assertTrue(plugin.combat.flight.shots.isEmpty());
             parent.force=1;
-            plugin.combat.reaper.launch(p,arrow,parent,(player,i,n)->player.getEyeLocation().add(i*.1,0,0));
+            arrow.setDamage(2);
+            plugin.combat.reaper.launch(p,arrow,parent,5,(player,i,n)->player.getEyeLocation().add(i*.1,0,0));
             assertEquals(5,plugin.combat.flight.shots.size());
             for(var spirit:plugin.combat.flight.shots.values()){
-                assertTrue(spirit.spirit);assertEquals(1,spirit.lv(Template.RICO));
-                assertEquals(.20,spirit.multiplier(spirit.peakY),1e-8);
+                assertEquals(15,spirit.base,1e-6);assertTrue(spirit.spirit);assertEquals(1,spirit.lv(Template.RICO));
+                assertEquals(.25,spirit.multiplier(spirit.peakY),1e-8);
             }
             plugin.combat.reaper.launch(p,arrow,parent,(player,i,n)->player.getEyeLocation().add(i*.1,0,0));
             assertEquals(9,plugin.combat.flight.shots.size());

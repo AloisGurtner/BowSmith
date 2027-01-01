@@ -1,4 +1,4 @@
-# BowSmith 0.13.0
+# BowSmith 0.19.1
 
 Existing servers keep their saved rates. To use the new legendary defaults, set treasure.sonic.target to 37, treasure.soul_reaper.target to 38 and treasure.void_walker.target to 39. Keep rolls at 12, 4 and 4 respectively. Direct percent overrides take priority.
 
@@ -6,7 +6,142 @@ A server-side Paper plugin for Java 25. No client mod is needed. Enable the matc
 
 ## Update
 
-Stop the server, back up your world and replace the old BowSmith JAR with `downloads/BowSmith-0.13.0.jar`. Keep your existing `config.yml`. Use automatic delivery or install the matching ZIP manually. Remove older local BowSmith packs to prevent conflicts. Restart with only one BowSmith JAR installed. Existing socket data stays on each bow. Old templates and gems receive English names and descriptions when they enter a player's inventory. Marked glass, stem and amethyst nodes convert to player heads on chunk load. The server caches loot probabilities at startup and refreshes them on `/bow reload`.
+Stop the server, back up your world and replace the old BowSmith JAR with `downloads/BowSmith-0.19.1.jar`. Keep your existing `config.yml`. The default configuration offers the 0.19.0 pack on join. Remove older local BowSmith packs to prevent conflicts. Restart with only one BowSmith JAR installed. Existing socket data stays on each bow. Old templates and gems receive English names and descriptions when they enter a player's inventory. Marked glass, stem and amethyst nodes convert to player heads on chunk load. The server caches loot probabilities at startup and refreshes them on `/bow reload`.
+
+### Changes in 0.19.1
+
+The crafting book checks two gems of the exact grade and the matching Prism Gem cost across inventory and grid. The filter updates after each transaction without removing recipe unlocks. With the filter off, all known recipes remain visible. If the optional 26.x display adapter is unavailable, crafting still validates the recipe on the server and the vanilla book estimates availability.
+
+### Changes in 0.19.0
+
+- All 22 templates have short level-specific tooltips. The Guide keeps detailed use cases and limits. Bow tooltips group templates, souls, gems, active bonuses and durability. Broken Bows show recoverable upgrades only.
+- Each filled diamond represents a gem grade. Raw, Cut, Polished and Pristine fill one through four diamonds. Two matching gems and 1, 4 or 7 Prism Gems advance one grade.
+- Open the Guide from the question mark. The top row switches topics and highlights the current tab. The bottom row contains navigation, page details and a return to the table.
+- Operators can open `/bow admin` for Settings, Effects, Effect Strength, Sounds, Templates, Tools and Gems. The menus work with standard client items if the pack is declined.
+
+### Changes in 0.18.1
+
+- Spirit arrows inherit vanilla Power once. Their base share rises from 20% to 25% with Soul Reaper level.
+- Upgraded bows and Geode Finders put durability last. Client mods may add their own lines. Diagonals combine two full-size arrows, relative to your facing direction.
+- Existing Broken Bows migrate away from disc fragments to remove the music disc subtitle. Socket data is retained.
+
+### Changes in 0.18.0
+
+Keep the 0.17.0 pack and existing config. Values below assume 100% in Effect Strength.
+
+| Template level | Hourglass / Ironclad extra | Sonic / Void Walker extra | Gold trim | Gold armor | Freeze damage per pulse |
+|---|---:|---:|---:|---:|---:|
+| I | 2 s | 3 s | 2% | 4% | 0.6 HP |
+| II | 1.8 s | 2.9 s | 2.5% | 5.5% | 0.7 HP |
+| III | 1.6 s | 2.8 s | 3% | 7% | 0.8 HP |
+| IV | 1.4 s | 2.65 s | 3.5% | 8.5% | 0.9 HP |
+| V | 1.25 s | 2.5 s | 4% | 10% | 1 HP |
+
+The two templates charge in parallel at their own levels. Pulse Gems modify the times above. Hourglass reaches 40% at V. Heavy Impact reaches its cap after 16 blocks. Gilded counts every equipped gold trim and prioritizes actual gold armor. Frostbite works on burning targets and uses vanilla freeze damage. Test against a burning zombie and a player wearing leather. Check mixed levels on the charge bar.
+
+### Changes in 0.17.8
+
+Ironclad launches on direct hits at any draw strength. The charge bar now shows the current arrow damage bonus. Keep the 0.17.0 resource pack.
+
+### Changes in 0.17.7
+
+Ironclad launches targets higher on a fully charged direct hit. At 100% strength, estimated vertical travel from rest is 1.8, 2.3, 2.7, 3.1 and 3.5 blocks at levels I–V in open air. The 4-second relaunch cooldown, defense and charge time are unchanged. Keep the 0.17.0 pack.
+
+### Changes in 0.17.6
+
+- In `/bow admin` → **Effect Strength**, click **Max All** to save 300% directly for all 22 templates. Each value stays editable. This leaves template levels, enabled effects, legendary pairs and spirit volley rules unchanged. Right-click **Reset strength** to restore 100% and the default volley settings. The old global multiplier no longer applies.
+- Signal Fire has a larger radius, a stronger opening pulse and a one-second burn window after an early exit. Keep the 0.17.0 pack.
+
+### Changes in 0.17.5
+
+Signal Fire now gains damage with every level. Level V deals up to 7.5 HP across three pulses at 100% strength or 22.5 HP at 300%, before mitigation. The target must stay in the zone. Arrow damage is separate.
+
+### Changes in 0.17.4
+
+Seeker plays a high UI click on correction. The question mark plays the standard Guide click when the Guide opens. Both respect private sound settings.
+
+### Changes in 0.17.3
+
+Seeker shows one small dust mote on the main arrow only, at least four blocks from the shooter. The sound and steering are unchanged.
+
+### Changes in 0.17.2
+
+Seeker now corrects arrows near the target. Aim above distant enemies as usual. The 0.17.0 resource pack and existing config still work.
+
+### Changes in 0.17.1
+
+Keep the 0.17.0 resource pack. Operators can use `/bow admin` → **Effect Strength**.
+
+- **Legendary pairs** is off by default. Enable it to equip two different legendary templates. Turning it off pauses the second legendary on existing pairs. Both templates remain removable with their progress intact. Reset strength leaves this rule unchanged. Sonic and Void Walker have separate cooldown displays.
+- Signal Fire now supplies both damage source fields required by Paper and shows a brief flame after damage lands. Ironclad explains incoming damage reduction and upward launch.
+
+### Changes in 0.17.0
+
+Open **/bow admin → Effect Strength** as an operator. Changes apply across the server and persist in config.yml. Each of the 22 templates has one labelled setting. Left-click adds 25 percentage points and right-click subtracts 25. The range is 25–300%. Base strength is 100%. The template item keeps its base stats. The Fletching Guide shows server overrides. The selected stat changes independently of level, XP and drop rates.
+
+- **Spirit effects** changes inherited effect power from 10% to 100% in steps of 10. The default is 40%. The Soul Reaper template slider separately scales spirit arrow damage.
+- **Volley push** normally caps Gust, Tidal Wave and Hook per target. Stacking allows every impact to contribute. Extreme settings can cause lethal falls.
+- **Full volley** sets spirit effects to 100% and enables stacking. It preserves all individual sliders. Spirits can now trigger their own Signal Fire zones at 100%, sharing the normal damage window. Splinters inherit full damage at 100%. Siege still counts one release, and control immunities remain active.
+- **Reset strength** requires a right-click. It restores all sliders, 40% spirit effects and capped push without changing template availability. Retained damage and speed never exceed 100%.
+- Signal Fire waits out the initial arrow hit's invulnerability window. Its fire pulse is shared per target across overlapping zones. Water, immunity and Fire Resistance still protect targets.
+- The recharge chime is limited to 12 ticks on the UI channel. Additional template instructions are in the Fletching Guide.
+- The resource ZIP now shows the in-game bow as its icon. Stock 0.13.0 downloads with auto checksum migrate on restart. Custom hosts and manual checksums remain untouched.
+
+### Operator quick reference
+
+Use /bow help for descriptions. Older commands remain valid. Tab completes template names and levels.
+
+| Command | Purpose |
+|---|---|
+| /bow starter | Bow and basic upgrades |
+| /bow equipment | Survival and travel kit |
+| /bow testkit pristine | All templates and top-grade gems. Also accepts raw, cut and polished |
+| /bow template soul_reaper 5 | One level V template |
+| /bow souls | Bring the held Soul Reaper bow to at least 2,500 souls |
+| /bow maxlevel | Set installed templates to V |
+| /bow locateprism | Find a nearby white crystal |
+| /bow testrules | Change keep inventory and sleeping percentage in the current world |
+
+### Changes in 0.16.1
+
+- Two small gold cues appear below and to either side of the crosshair when an extra charge completes. The action bar, sound and timing are unchanged.
+- Late cancellations and projectile replacements clear provisional tracking. A denied item interaction no longer consumes a Finder scan. Vortices stop on world unload and skip pulls when the shooter changes worlds.
+- See [COMPATIBILITY.md](COMPATIBILITY.md) for the tested Paper APIs, resource formats and live checks.
+
+### Changes in 0.16.0
+
+- The Geode Finder checks nearby chunks first and skips rings that cannot improve the closest valid result. Range, durability and unloaded chunk handling are unchanged.
+- Soul Reaper previews use three staggered groups. Each player keeps the same preview rate. Void Walker renders every other tick above 16 simultaneous vortices and every third tick above 48. Pulls still run every tick.
+- A Fletching Table session belongs to its opener. A deferred drag requires the same bow, slot, window and cursor stack. Changing selection cancels the pending insertion.
+- Keep the 0.13.0 pack and existing config. See LOAD-TESTS.md for limits of the synthetic tests.
+
+### Changes in 0.15.1
+
+- Open a template in the Fletching Guide and hover over the target for a field tip. The guide reflects disabled effects, drop sources, XP and farm limits.
+- Guide navigation uses a soft private click. Empty slots stay silent. Removed technical tooltips and redundant ingredient warnings.
+- The standalone project logo is in art/BowSmith-Logo.png. Keep the hosted 0.13.0 resource pack and existing configuration.
+- See [ROADMAP.md](ROADMAP.md) for remaining tests and release plans.
+
+### Changes in 0.15.0
+
+- Siege counts releases per shield. Extra arrows from Soul Reaper cannot trigger or refresh a second strike. At IV and V, all arrows of a shield-breaking volley deal half damage to that defender. Other targets are unaffected.
+- Each attacker has a separate three-second window until the shield breaks. The next raised shield starts with no marks. Charged Sonic still bypasses the shield without applying Siege.
+- Direct hits check world PvP and team friendly fire alongside BowSmith settings. No new configuration or resource pack is required.
+
+#### Multiplayer check
+
+Use Survival with PvP enabled and face the shooter with a raised shield. Try a test bow with `/bow template siege 3` and `/bow template soul_reaper 5`. Equip both at the Fletching Table. Hold that bow and run `/bow spirits` to fill its soul collection.
+
+1. Fire a full volley. The shield should hold. Fire another frontal shot within three seconds to disable it for three seconds without Echo gems. Repeat with a gap longer than three seconds to confirm the window expires.
+2. On that test bow, run `/bow max`. A fresh shield should go down on the first frontal volley for four seconds. Check half damage per landed hit with `/bow debug`. Compare against an unblocked shot, accounting for critical hit variation.
+3. Replace Soul Reaper with Sonic V. Fire after the extra charge. Check for one hit, no Siege cooldown on the shield and no second hit from the same wave.
+4. Disable team friendly fire and verify direct and area protection. Restore the original server settings after testing.
+
+### Changes in 0.14.0
+
+- Soul Reaper volleys share a per-target pull limit with Hook. Gust launches are slightly lower when multiple arrows hit one target. Single arrows are unchanged.
+- Keep the 0.13.0 resource pack and existing configuration. Loot, experience, soul progression and damage values are unchanged.
+- Run Maven tests to regenerate target/bow-matrix.csv and target/bow-loot.csv. Each damage column maximizes the primary projectile multiplier across gem pairs at equal template levels. The peak_gems column refers to the last scenario only. This excludes secondary hits, defensive effects, timing and player movement.
 
 ### Changes in 0.13.0
 
@@ -18,8 +153,8 @@ The official download is tied to a specific Git commit. The plugin upgrades the 
 
 Only an operator can use `/bow admin`. The plugin checks operator status again on every menu interaction. Left-click to change a setting. Server settings persist in config.yml. The debug button is personal and session-only.
 
-- Templates controls individual effects on future shots and new loot. Installed items and XP stay intact. The catalogue still shows disabled items.
-- Creative Catalogue grants real items to operators in any game mode. Left-click to receive one. Right-click a template to cycle I–V. Use the diamond to cycle the four crystal grades. Keep a slot free.
+- Effects controls individual effects on future shots and new loot. Installed items and XP stay intact. The catalogue still shows disabled items.
+- The Templates, Gems and Tools tabs grant real items to operators in any game mode. Left-click to receive one. Right-click a template to cycle I–V. Use the diamond to cycle the four crystal grades. Keep a slot free.
 - Sound library lets you mute individual BowSmith cues. Right-click previews one sound privately at normal pitch. Global volume and separate personal and world controls apply to gameplay.
 - Structure loot controls new template drops, including vaults. Crystal generation affects newly generated chunks only. Fortune affects future crystal harvests.
 - Upgraded bow PvP controls hits against other players. Team hits controls direct shots at teammates within server rules. Area effects retain teammate protection. The farm limiter controls repeated kills and the XP and soul budgets. XP can be paused separately.
@@ -43,13 +178,13 @@ On a test server, check a fast shift-click followed by close, disconnect during 
 
 ### Install the visuals
 
-In Minecraft Java Edition, open Options → Resource Packs → Open Pack Folder. Copy `BowSmith-0.13.0-Resources.zip` there without extracting it. Move it to the selected side, above any packs that override dyes, glass panes or smithing templates. Click Done and reopen the Fletching Table. Repeat on each client, or distribute the same ZIP as a server resource pack. The plugin does not host or download files.
+In Minecraft Java Edition, open Options → Resource Packs → Open Pack Folder. Copy `BowSmith-0.19.0-Resources.zip` there without extracting it. Move it to the selected side, above any packs that override dyes, glass panes or smithing templates. Click Done and reopen the Fletching Table. Repeat on each client, or distribute the same ZIP as a server resource pack. The plugin does not host or download files.
 
 Templates use 100% GUI scale. The pack uses a custom font for the upper panel and a client translation with a plain English fallback. The ordinary player inventory stays in its native language. Without the pack the five slots remain usable with glass markers and vanilla item models. If two packs replace the same item definitions, their selectors must be merged to keep both sets of models.
 
 For a quick test with 30 free inventory slots run `/bow pristine`. Select the bow, insert one ordinary template, one legendary and two gems. Reopen the table to check persistence. Try a partially drawn shot and a full draw with Soul Reaper while standing normally.
 
-BowSmith templates use a brick with the vanilla upgrade template model. This removes the diamond equipment and netherite instructions. Click a copy recipe at the crafting table to place one matching template and the ingredients. The effect ID must match, even for levelled templates. Shift-click also stages one copy. Auto-fill only takes plain ingredients to avoid spending custom gear. If the items are missing, the plugin requests a visual recipe preview with the correct template. If that optional Paper 26.x preview is unavailable, the action bar lists the ingredients. Vanilla smithing templates are unchanged.
+BowSmith templates use a brick with the vanilla upgrade template model. This removes the diamond equipment and netherite instructions. Click a copy recipe at the crafting table to place one matching template and the ingredients. The effect ID must match, even for levelled templates. Shift-click also stages one copy. Auto-fill only takes plain ingredients to avoid spending custom gear. If the items are missing, the plugin requests a visual recipe preview with the correct template. The Crafting tab also shows the ingredients. Vanilla smithing templates are unchanged.
 
 ### Server resource pack
 
@@ -58,7 +193,7 @@ Automatic delivery defaults to OPTIONAL. Keep the official URL and auto checksum
 ```yaml
 resource-pack:
   mode: OPTIONAL
-  url: "https://raw.githubusercontent.com/AloisGurtner/BowSmith/ca23bd836e0fdd8b1bb1606b89a669ddd9f02178/downloads/BowSmith-0.13.0-Resources.zip"
+  url: "https://raw.githubusercontent.com/AloisGurtner/BowSmith/702e733dacdf72bd6a306fe8b8a146d63ca9cf20/downloads/BowSmith-0.19.0-Resources.zip"
   sha1: auto
   prompt: "Enable BowSmith textures for bows, crystals and the Fletching Table?"
 ```
@@ -68,7 +203,7 @@ resource-pack:
 - REQUIRED marks the request as mandatory. Players who reject it cannot stay connected.
 - Anyone can run `/bow pack` to retry. Set Server Resource Packs to Prompt or Enabled in the multiplayer server editor. A reload affects new connections and requests.
 - The pack stacks with existing server packs. Conflicting models still need merging. The finder uses a glinting clock and the help button uses a book when the pack is absent. Geode head skins require the pack.
-- The auto checksum is built into the plugin for the matching release. For repackaged or modified ZIPs set sha1 to the actual 40-character SHA-1 value. On Windows run `Get-FileHash .\BowSmith-0.13.0-Resources.zip -Algorithm SHA1`. The pack generator writes a SHA-1 file under dist. The published hash in src/main/resources/pack.sha1 stays pinned to the official ZIP.
+- The auto checksum is built into the plugin for the matching release. For repackaged or modified ZIPs set sha1 to the actual 40-character SHA-1 value. On Windows run `Get-FileHash .\BowSmith-0.17.0-Resources.zip -Algorithm SHA1`. The pack generator writes a SHA-1 file under dist. The published hash in src/main/resources/pack.sha1 stays pinned to the official ZIP.
 
 ## Broken Bow
 
@@ -113,7 +248,7 @@ Target times on dry ground at 20 TPS are 4 seconds for iron, 3 for diamond and 2
 
 ## Crystals and recipes
 
-Old items in storage refresh when moved into your personal inventory. Crystals and templates now use item names so the vanilla recipe book can count them. The book estimates availability by base material and can overcount different grades, ordinary dyes or other templates. Actual crafting still validates exact crystals and the template effect.
+Old items in storage refresh when moved into your personal inventory. Crystals and templates now use item names so the vanilla recipe book can count them. The vanilla estimate for template copies can count other templates. Gem upgrades use a grade-aware display on compatible servers. Actual crafting still validates exact crystals and the template effect.
 
 Combine two gems of the same colour and quality with 1 Prism Gem for Cut, 4 for Polished or 7 for Pristine. Use one crafting slot per ingredient in any order. One Pristine costs 8 Raw gems and 19 Prism Gems in total.
 
@@ -164,7 +299,7 @@ Restart Paper after replacing the JAR. Check the console for advancement registr
 
 Existing Mark, Frost and Hunt templates migrate to Seeker, Frostbite and Curse at level I. Piercing keeps its name. Back up your world before upgrading. Keep the existing plugin folder. Startup migration backs up the old config before changing it. The plugin recognizes stock 0.5.3 rates and earlier legendary defaults by their exact values. If an intentional custom rate matched one of those defaults, reapply it after migration. Other custom percentages, including 100% test values, remain active. Remove the percent field to use the target and rolls settings. Your bows and templates are stored on the items.
 
-Equip two different templates, including at most one legendary. At a crafting table, put the original in the upper middle slot, the special ingredient in the centre three diamond blocks along the bottom and individual diamonds in the other four slots. Take the result with an empty cursor and one free inventory slot. Each click creates one level I copy for 31 diamonds plus the ingredient. The original keeps its XP. Use an unloaded crossbow for Piercing. Automated copying is disabled.
+Equip two different templates, including at most one legendary by default. At a crafting table, put the original in the upper middle slot, the special ingredient in the centre three diamond blocks along the bottom and individual diamonds in the other four slots. Take the result with an empty cursor and one free inventory slot. Each click creates one level I copy for 31 diamonds plus the ingredient. The original keeps its XP. Use an unloaded crossbow for Piercing. Automated copying is disabled.
 
 | Template | Source | Target | Rolls | Per roll | Copy ingredient | Use |
 |---|---|---:|---:|---:|---|---|
@@ -175,21 +310,21 @@ Equip two different templates, including at most one legendary. At a crafting ta
 | Shatter | Shipwreck treasure, supply, map | 29% | 2 | 15.739% | Nautilus Shell | Scatter splinters on impact. |
 | Hourglass | Desert pyramid | 38% | 4 | 11.264% | Golden Apple | Hold longer for extra damage. |
 | Curse | Jungle temple | 51% | 2 | 30.000% | Totem Of Undying | Mark targets to amplify later hits. |
-| Frostbite | Igloo basement | 47% | 1 | 47.000% | Blue Ice | At 100 frost, slow and hurt for 3s. |
+| Frostbite | Igloo basement | 47% | 1 | 47.000% | Blue Ice | Slow on hit and freeze at 100 frost. |
 | Piercing | Pillager outpost | 34% | 1 | 34.000% | Crossbow | Pierce enemies in a line. |
 | Siege | Woodland mansion | 65% | 5 | 18.939% | Heavy Core | Disable a raised shield. |
 | Ricochet | Mineshaft | 28% | 3 | 10.372% | Slime Block | Bounce off blocks. |
 | Silence | Ancient city including ice boxes | 58% | 12 | 6.974% | Echo Shard | Muffle shots and evade detection. |
 | Gust | Trial chests, barrels and vaults | 44% | 7 | 7.949% | Breeze Rod | Launch yourself and nearby enemies. |
-| Seeker | Stronghold library, corridor, crossing | 54% | 4 | 17.645% | End Crystal | Correct aim once on release. |
+| Seeker | Stronghold library, corridor, crossing | 54% | 4 | 17.645% | End Crystal | Curve toward a nearby enemy. |
 | Phase | Ruined portal | 21% | 1 | 21.000% | Crying Obsidian | Shoot through thin walls. |
 | Soul Harvest | Nether fortress | 46% | 4 | 14.277% | Wither Skeleton Skull | Heal on hostile kills. |
-| Gilded | Bastion | 49% | 4 | 15.493% | Netherite Ingot | Gold armor boosts damage. |
+| Gilded | Bastion | 49% | 4 | 15.493% | Netherite Ingot | Gold armor and trims boost damage. |
 | Levitation | End city | 53% | 4 | 17.201% | Shulker Shell | Lift targets into the air. |
 | Heavy Impact | End ship | 62% | 2 | 38.356% | Dragon Breath | Falling arrows hit harder. |
-| Sonic | Ancient city including ice boxes | 37% | 12 | 3.777% | Legendary | Pierce walls and shields after +3s. |
+| Sonic | Ancient city including ice boxes | 37% | 12 | 3.777% | Legendary | Charge to pierce walls and shields. |
 | Soul Reaper | Nether fortress | 38% | 4 | 11.264% | Legendary | Full draw fires all ready spirits. |
-| Void Walker | End city or ship | 39% | 4 | 11.624% | Legendary | Hold +3s to pull nearby enemies in. |
+| Void Walker | End city or ship | 39% | 4 | 11.624% | Legendary | Charge to pull nearby enemies in. |
 
 Target is the chance of at least one find over a typical structure. Rolls is the assumed number of eligible containers or unlocks. Each roll is independent, with probability 1 − (1 − target/100)^(1/rolls). Actual chances depend on how many containers generate. There is no pity counter or guarantee after repeated misses. The table shows fresh defaults. Set treasure.hourglass.percent to 100 for a guaranteed Hourglass roll on the desert pyramid table. Use /bow reload after edits. Use /bow debug within 64 blocks to see the table name, actual percentage and result. Reset any test values after testing.
 
@@ -203,24 +338,36 @@ Fishing up an enchanted book can give a bonus template at the angler's feet. The
 
 ### Signal Fire
 
-Common and secret camp chests and camp barrels roll independently. Natural camp loot requires Minecraft 26.3 or later. A main arrow creates a stationary zone at final impact for 1, 1.5, 2, 2.5 or 3 seconds. Radius grows from 1.5 to 2.5 blocks in quarter-block steps. Exposed enemies glow in the zone and for 1.5 seconds after leaving. Overlapping zones share a limit of 1 HP of fire damage per target per second before mitigation. Water or Fire Resistance prevents damage. No blocks change. Ghost arrows do not spawn extra zones.
+Common and secret camp chests and camp barrels roll independently. Natural camp loot requires Minecraft 26.3 or later. A main arrow creates a stationary zone at final impact for 1, 1.5, 2, 2.5 or 3 seconds. Exposed enemies glow in the zone and for 1.5 seconds after leaving. Overlapping zones share a single hit per target per second. Leaving early keeps the burn active for one second, including when the initial arrow hit delayed the first pulse. Staying until expiry grants no extra pulse. Re-entry during afterburn does not refresh the opening bonus.
+
+| Level | Radius in blocks | First pulse (HP) | Later pulses (HP) |
+|---|---:|---:|---:|
+| I | 1.5 | 2.1 | 1.2 |
+| II | 2 | 2.45 | 1.4 |
+| III | 2.5 | 2.8 | 1.6 |
+| IV | 3 | 3.15 | 1.8 |
+| V | 3.5 | 3.5 | 2 |
+
+Values assume 100% strength before mitigation. Water or Fire Resistance prevents damage. No blocks change. Ghost arrows only spawn extra zones at 100% spirit effects.
 
 ### Ironclad
 
-Village chests can contain Ironclad. Melee and projectile damage reduction rises to 8, 11, 13, 15 or 16 percent. Knockback reduction rises to 50, 70, 85, 95 or 100 percent. Both scale continuously from the start of the draw to full charge and end on release. Hold for two extra seconds after the normal draw, shortened by Pulse gems, to launch a target on a direct hit. The target has a four-second launch cooldown. Gust and Ironclad share one vertical impulse on that hit. No bonus damage or armor bypass.
+Village chests can contain Ironclad. Even short draws launch eligible targets on a damaging direct hit. Each target has a four-second launch cooldown shared across spirit arrows. Gust and Ironclad share one vertical impulse on that hit. The admin slider controls launch speed.
+
+While drawing, arrow damage and protection from melee and projectile attacks increase together up to 8, 11, 13, 15 or 16 percent. Full power takes 2 to 1.25 extra seconds depending on level after the normal draw, shortened by Pulse gems. Hourglass adds its bonus separately. Knockback reduction reaches 50, 70, 85, 95 or 100 percent after the normal one-second draw. Protection ends on release.
 
 For live testing, walk out of a zone, try two overlapping zones, test Hook at different draw strengths and compare a charged Ironclad shot with and without Gust. Check damage and knockback during draw and immediately after release.
 
 Numbers separated by slashes correspond to levels I / II / III / IV / V. Times assume 20 ticks per second. Values are before gemstone modifiers. Two HP equal one heart. The values in each template tooltip describe its current level.
 
-Hover over the bow in your inventory to see each effect and its cumulative XP towards the next level. Level V shows MAX. Progress is always visible in the tooltip because vanilla does not expose a Shift-only conditional for item lore. The action bar shows extra charge for Hourglass, Sonic and Void Walker, plus ready Soul Reaper slots and the next recharge time. Time starts at full draw. Hourglass increases continuously. Sonic and Void Walker need a full bar. Read the cooldown before firing.
+Hover over the bow in your inventory to see each effect and its cumulative XP towards the next level. Level V hides the XP counter. Progress is always visible in the tooltip because vanilla does not expose a Shift-only conditional for item lore. The action bar shows extra charge for Hourglass, Sonic and Void Walker, plus ready Soul Reaper slots and the next recharge time. Time starts at full draw. Hourglass increases continuously. Sonic and Void Walker need a full bar. Read the cooldown before firing.
 
-The ordinary draw takes 20 ticks regardless of gemstones. Charge Speed reduces extra wait time linearly, rounded to the nearest tick. Pulse Gem shortens the wait by 10 / 15 / 20 / 25% per gem. Blood Gem and Feather Gem extend it by 10 / 6 / 3 / 0%. The cue, action bar and release check use the same timing. Cooldowns are unaffected. The bow tooltip lists effective extra charge times.
+The ordinary draw takes 20 ticks regardless of gemstones. Charge Speed reduces extra wait time linearly, rounded to the nearest tick. Pulse Gem shortens the wait by 10 / 15 / 20 / 25% per gem. Blood Gem and Feather Gem extend it by 10 / 6 / 3 / 0%. The cue, action bar and release check use the same timing. Cooldowns are unaffected. The bow tooltip shows the combined Ability Charge Speed modifier.
 
-| Extra charge | No modifier | One Pristine Pulse Gem | Two Pristine Pulse Gems |
+| Level V extra charge | No modifier | One Pristine Pulse Gem | Two Pristine Pulse Gems |
 |---|---:|---:|---:|
-| Hourglass | 2 s | 1.5 s | Hold longer for extra damage. |
-| Sonic or Void Walker | 3 s | 2.25 s | 1.5 s |
+| Hourglass or Ironclad | 1.25 s | 0.95 s | 0.65 s |
+| Sonic or Void Walker | 2.5 s | 1.9 s | 1.25 s |
 
 ### Tidal Wave
 
@@ -232,7 +379,7 @@ Wood splinters measure distance to the nearest point of each full body hitbox an
 
 ### Hourglass
 
-Hold the bow for up to two extra seconds. The damage bonus grows linearly to 10 / 15 / 20 / 25 / 30%. At level V, releasing after one extra second gives +15%. The bar shows the bonus you would get on release.
+The damage bonus grows linearly to 10 / 17.5 / 25 / 32.5 / 40%. At level V without gems, releasing after one extra second gives +32%. The bar shows the bonus you would get on release.
 
 ### Curse
 
@@ -240,7 +387,7 @@ The first hit marks the target. Subsequent damage from any source increases by 5
 
 ### Frostbite
 
-Full draws add 40 / 45 / 50 / 60 / 70 frost. Partial draws scale with launch force. Buildup fades after five seconds, losing two points per tick. Fire clears frost. At 100 frost, Slowness I lasts three seconds. Hits during this window do not refresh it. The three pulses at 0.6, 1.6 and 2.6 seconds each attempt 1.3125 / 1.3125 / 1.75 / 1.75 / 2.1875 HP before reductions. Wearing any leather armor piece prevents the pulses while leaving the slow intact. Direct self-hits count.
+Full draws add 40 / 45 / 50 / 60 / 70 frost. Partial draws scale with launch force. Buildup fades after five seconds, losing two points per tick. Burning targets retain frost. A full hit slows for 10 / 13 / 15 / 18 / 20 ticks. Short shots and splinters scale the slow down. At 100 frost, Slowness I lasts three seconds. Hits during this window do not refresh it. The three minecraft:freeze pulses at 0.6, 1.6 and 2.6 seconds each attempt 0.6 / 0.7 / 0.8 / 0.9 / 1 HP before mitigation, damage immunity windows and mob-specific modifiers. Wearing any leather armor piece prevents the pulses while leaving the slow intact. Direct self-hits count.
 
 ### Piercing
 
@@ -260,13 +407,23 @@ Quiets the projectile and attempts to suppress shot sounds and vibrations. A hit
 
 ### Gust
 
-When Gust or Tidal Wave is paired with Soul Reaper, each target receives at most 115% of the strongest individual push from that volley. Main and spirit arrows share this limit, even across separate ticks. The limit also applies to self-launches with Gust. Separate shots have separate limits.
+With Soul Reaper, the combined impulse per target is capped at 110% of the strongest individual push for Gust and 115% for Tidal Wave or Hook. Main and spirit arrows share this limit, even across separate ticks. The limit also applies to self-launches with Gust. Separate shots have separate limits.
 
 Adds upward velocity to the shooter and nearby targets within 1.5 / 2 / 2.5 / 3 / 3.5 blocks. The base upward impulse is approximately 0.40 / 0.49 / 0.57 / 0.63 / 0.69 blocks per tick. A direct hit adds only 36% of that impulse. Shoot the ground beside a target for full lift. Bosses resist it.
 
 ### Seeker
 
-On release, the arrow gets one small correction toward the closest angular match among visible hostile mobs and eligible players within 96 blocks. Maximum correction is 2.72° / 3.06° / 3.40° / 3.74° / 4.08°. A short particle trail signals a correction. It does not track movement after release. Echo Gem can increase that angle by at most 20%.
+Seeker leaves the launch direction intact. For the first five seconds of flight it checks the next tick of travel against nearby enemy hitboxes, including eligible players. It can aim at an exposed upper body over low cover. Each arrow can turn toward one visible target ahead for up to three consecutive ticks. Turning preserves speed. Normal gravity, block collisions and PvP rules still apply. Silence suppresses the high UI click and particles.
+
+| Level | Radius | Total turn |
+|---|---|---|
+| I | 1.5 blocks | 10° |
+| II | 2 blocks | 14° |
+| III | 2.5 blocks | 18° |
+| IV | 3 blocks | 22° |
+| V | 3.5 blocks | 26° |
+
+Effect Strength scales both columns. Echo Gem boosts the angle by up to 20%, subject to a combined 300% cap. At 300%, level V reaches 10.5 blocks and 78°. Spirit arrows use the configured spirit effect percentage.
 
 ### Phase
 
@@ -278,7 +435,7 @@ Finish a hostile mob with the bow to restore 1 / 1.5 / 2 / 2.5 / 3 HP, up to max
 
 ### Gilded
 
-Each gold armor piece worn at release adds 3 / 4.5 / 6 / 7.5 / 9% damage. A full gold set gives 12 / 18 / 24 / 30 / 36%. Switching armor after release does not change the shot.
+Each gold armor piece worn at release adds 4 / 5.5 / 7 / 8.5 / 10% damage. Each gold trim on other armor adds 2 / 2.5 / 3 / 3.5 / 4%. All four slots count once each. At level V, four trims give 16% and four gold pieces give 40%. Switching armor after release does not change the shot.
 
 ### Levitation
 
@@ -286,11 +443,11 @@ Applies Levitation I for 0.6 / 0.8 / 1 / 1.2 / 1.5 seconds, then gives the targe
 
 ### Heavy Impact
 
-The arrow tracks its highest sampled altitude. Each block of descent contributes one twenty-fourth of the maximum bonus, capped at 24 blocks. Maximum bonuses are 17 / 24 / 31 / 38 / 45%. At level V, 12 blocks give +22.5%. Long arcs can still lose speed. Use /bow debug to compare the measured descent and damage.
+The arrow tracks its highest sampled altitude. Each block of descent contributes one sixteenth of the maximum bonus, capped at 16 blocks. Maximum bonuses are 17 / 24 / 31 / 38 / 45%. At level V, 8 blocks give +22.5%. Long arcs can still lose speed. Use /bow debug to compare the measured descent and damage.
 
 ### Sonic · Legendary
 
-Draw for three extra seconds to pierce shields and up to 2 / 3 / 4 / 5 / 6 blocks with an open exit. A charged shot deals 123.2 / 130.9 / 138.6 / 146.3 / 154% of otherwise applicable damage. The cooldown lasts 10 / 9 / 8 / 7 / 6 seconds from release, even on a miss.
+Draw for 3 / 2.9 / 2.8 / 2.65 / 2.5 extra seconds to pierce shields and up to 2 / 3 / 4 / 5 / 6 blocks with an open exit. A charged shot deals 123.2 / 130.9 / 138.6 / 146.3 / 154% of otherwise applicable damage. The cooldown lasts 10 / 9 / 8 / 7 / 6 seconds from release, even on a miss.
 
 Fully charged Sonic also checks the travelled path up to 0.625 blocks outside a target’s body. A graze deals 80% of noncritical arrow damage with the Sonic multiplier applied once. A direct hit keeps normal critical rolls. An arrow cannot deal both hits to the same target. Piercing retains its own target limit. At level V a base hit of 6 HP yields 9.24 HP directly or 7.392 HP on a graze before mitigation and other bonuses.
 
@@ -308,11 +465,11 @@ Bow kills of living targets collect permanent souls. This includes passive mobs 
 
 Draw to display the ready count on the action bar. In third person, spirits hover behind your shoulders, with a top arrow at three or five spirits. The preview uses four particles per arrow instead of seven while standing. A fully drawn shot fires the original arrow and all ready spirits, then puts ONE slot on its own timer. Partial shots leave the timers untouched. At level V, firing once a second from a full set gives 6, 5, 4, 3, 2 and 1 arrows. The first charge returns eight seconds after the first shot. Timers are shared across your bows and persist through relogs. They last 12 / 11 / 10 / 9 / 8 seconds, unaffected by Pulse Gem.
 
-The main arrow keeps its aim. Each spirit fans out independently. The outer spirits start 0.215 blocks from center. The middle spirit deviates by 0.325–0.575 degrees, the outer ones by 1.05–1.60 degrees with up to 14 degrees of variation around their outward axis. Speed and damage are unchanged. Count only ready spirits. One is centered, two add the upper point, three make a chevron, four form a cross without its lower point, and five complete the cross. The regular arrow also fires through the middle. Near obstacles, launch positions move inward to avoid spawning through walls. Sneak while drawing to show extra outlines behind the camera. Sneaking is optional. They cost no extra ammunition and cannot be picked up. Their damage multiplier is 20% each, rising by one percentage point per doubling of the permanent count above 2,500. A spirit does not copy special ammunition or critical hits. The second template can bounce, pierce or trigger impact effects. Push, frost buildup, curse strength, shield cooldown and levitation duration on spirits have a 40% multiplier. Shatter scales with spirit damage. Normal hit immunity still applies, so several arrows arriving together may not deal their combined damage.
+The main arrow keeps its aim. Each spirit fans out independently. The outer spirits start 0.215 blocks from center. The middle spirit deviates by 0.325–0.575 degrees, the outer ones by 1.05–1.60 degrees with up to 14 degrees of variation around their outward axis. All spirits keep the launch speed of the main arrow. Count only ready spirits. One is centered, two add the upper point, three make a chevron, four form a cross without its lower point, and five complete the cross. The regular arrow also fires through the middle. Near obstacles, launch positions move inward to avoid spawning through walls. Sneak while drawing to show extra outlines behind the camera. Sneaking is optional. They cost no extra ammunition and cannot be picked up. Each spirit deals 20 / 21 / 22 / 23 / 25% of noncritical damage at levels I–V, including Power. Each doubling past 2,500 permanent souls adds one percentage point. A spirit does not copy special ammunition or critical hits. The second template can bounce, pierce or trigger impact effects. Push, frost buildup, curse strength, shield cooldown and levitation duration on spirits have a 40% multiplier. Shatter scales with spirit damage. Normal hit immunity still applies, so several arrows arriving together may not deal their combined damage.
 
 ### Void Walker · Legendary
 
-Draw for three extra seconds. A charged shot can cross 1 / 1 / 2 / 2 / 3 blocks of vertical wall with an open exit. Aim at the floor to anchor a vortex. Only the arrow creating the vortex is removed. Other arrows fly normally. Radius is 3 / 3.5 / 4 / 4.5 / 5 blocks and duration is 1.5 / 1.75 / 2 / 2.25 / 2.5 seconds. The shooter and bosses resist the pull. The cooldown starts at release and lasts four seconds.
+Draw for 3 / 2.9 / 2.8 / 2.65 / 2.5 extra seconds. A charged shot can cross 1 / 1 / 2 / 2 / 3 blocks of vertical wall with an open exit. Aim at the floor to anchor a vortex. Only the arrow creating the vortex is removed. Other arrows fly normally. Radius is 3 / 3.5 / 4 / 4.5 / 5 blocks and duration is 1.5 / 1.75 / 2 / 2.25 / 2.5 seconds. The shooter and bosses resist the pull. The cooldown starts at release and lasts four seconds.
 
 ## Combat and XP
 
@@ -365,7 +522,7 @@ Use `/bowsmith` or `/bow` with permission `bowsmith.debug`.
 
 After a full restart, open the table in Survival with a fresh player. Confirm the toast and one vanilla chat announcement. Check that the progress of a returning player is intact. Try a wind charge in each hand while sneaking at the table, then release sneak and verify the table opens without consuming the item.
 
-1. Open a table empty-handed. Select a renamed enchanted bow. Place a Raw Blood Gem in the rightmost crystal slot, then shift-click another Raw Blood Gem. Look for +8% Damage and -20% Charge Speed.
+1. Open a table empty-handed. Select a renamed enchanted bow. Place a Raw Blood Gem in the rightmost crystal slot, then shift-click another Raw Blood Gem. Look for +8% Damage and -20% Ability Charge Speed.
 2. Remove both gems and verify the original bow name, enchantments and stack counts. Close the menu while holding a partial stack. Check that the total stays the same.
 3. Break separate crystals by hand, with a stone pickaxe and with each supported pickaxe. The first two should disappear without any drops. Each supported pickaxe should yield one gem. Stop midway and mine ordinary glass immediately. Check that normal mining speed returns.
 4. Rejoin with a bow from 0.3.1 and inspect the English tooltip. Test a new recipe with older gems after inventory migration.
@@ -385,7 +542,7 @@ After a full restart, open the table in Survival with a fresh player. Confirm th
 14. With Phase III, compare one stone block and two glass blocks. Then try three leaf blocks with Phase V. Check remaining damage without a second template.
 15. Fire a separate arrow across an active vortex. Test both a player and a skeleton. While drawing a Soul Reaper bow with 2,500 souls, compare the standing and crouched previews and fire consecutive full draws.
 
-16. Enable only the 0.13.0 BowSmith pack. Open the Fletching Table. Check the grey background and diagonal arrows at two GUI scales.
+16. Enable only the 0.19.0 BowSmith pack. Open the Fletching Table. Check the grey background and diagonal arrows at two GUI scales.
 17. Use two Raw Blood Gems and one Prism Gem. Check that the Cut Blood Gem appears with the craftable filter enabled. Repeat with ordinary dye and verify no gem can be produced.
 18. Put a brick, an ordinary smithing template and several BowSmith templates before Soul Harvest in inventory. Select Soul Harvest with and without three diamond blocks, four diamonds and a wither skeleton skull. Check the preview and verify the original retains its XP after copying.
 19. Shift-click a placeholder and immediately press E. Reopen inventory and verify no menu icons remain. Repeat with a socketed bow and verify each extracted item is returned once.
@@ -395,7 +552,7 @@ After a full restart, open the table in Survival with a fresh player. Confirm th
 22. Check a single Tidal Wave impact with the new pack. Listen for a delayed repeat. Compare Silence + Shatter to ordinary Shatter with a second player.
 23. Compare Siege I and IV on a second player's raised shield. Try a fully charged Sonic on the same target.
 
-24. Hover over an upgraded bow. Verify XP for both templates and MAX at level V. Check that sneaking no longer shows XP. Check the original aim against a wall at 30 blocks, then fire a full Soul Reaper volley.
+24. Hover over an upgraded bow. Verify XP on levels I–IV and no XP counter at level V. Check that sneaking no longer shows XP. Check the original aim against a wall at 30 blocks, then fire a full Soul Reaper volley.
 25. Compare an old gem geode and a new one. Check one white and two or three matching coloured blocks. Reload the chunk and check each visible face for break cracks. Mine the blocks and verify one gem per node. Confirm ordinary player glass is untouched.
 
 ## Sound guide
@@ -404,7 +561,7 @@ Sound volume inputs have been raised by 50% across BowSmith. Minecraft can cap l
 
 | Effect | Cue |
 |---|---|
-| Soul Reaper | Soul escape on collection, a low amethyst chime on recharge while holding the bow and one fast Vex charge per volley. |
+| Soul Reaper | Soul escape on collection, a 12-tick amethyst chime on recharge while holding the bow and one fast Vex charge per volley. |
 | Void Walker | Private heartbeat when ready, deep conduit at the vortex and a short beacon on collapse. |
 | Sonic | Accelerated Warden charge after normal draw, anchor when ready and a deep boom on release. The charge starts at the beginning of the vanilla sample. |
 | Tidal Wave | One splash with volume proportional to draw strength. |
@@ -417,7 +574,7 @@ Sound volume inputs have been raised by 50% across BowSmith. Minecraft can cap l
 | Ricochet | Anvil and chain rise with each bounce. |
 | Silence | Suppresses BowSmith combat sounds. Private ready and level-up cues remain. Vanilla suppression has the limits described above. |
 | Gust | Wind charge and Breeze, mixed 70/30 with a higher pitch on self-launch. |
-| Seeker | Private crossbow latch and pling on target correction. |
+| Seeker | One private high UI click on the first correction per volley. |
 | Phase | Vex on entry, Enderman on exit for each continuous wall. |
 | Soul Harvest | Soul escape on the victim, then a private chime three ticks later on actual healing. |
 | Gilded | Gold armor and bell, mixed 20/80. The bell rises with equipped pieces. |
@@ -431,4 +588,4 @@ Opening and closing the table, crafting, copying and discovering loot stay quiet
 
 The pack source is in pack/. To regenerate the ZIP from the original artwork, run `node build-pack.cjs` with ImageMagick convert and zip available. The included generated assets support running the Maven tests without rebuilding the pack.
 
-Open pom.xml in IntelliJ with JDK 25 and run Maven package. The resulting JAR is in target. The build was compiled against Paper APIs 26.1.2 and 26.4.1. The tests cover 344,064 ordered socket layouts and a MockBukkit startup with 40 recipes, copy validation and item persistence. A live Minecraft client test is still needed. Some Paper API methods used by the plugin are deprecated.
+Open pom.xml in IntelliJ with JDK 25 and run Maven package. The resulting JAR is in target. See COMPATIBILITY.md for the tested APIs. The tests cover 344,064 ordered socket layouts and a MockBukkit startup with custom recipes, copy validation and item persistence. A live Minecraft client test is still needed. Some Paper API methods used by the plugin are deprecated.

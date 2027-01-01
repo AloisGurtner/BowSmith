@@ -74,6 +74,8 @@ class GuideTest {
             Template t=Template.by(plugin.tag(stack));
             assertNotNull(t);n++;
             g.click(i);
+            assertEquals(Material.TARGET,inv.getItem(31).getType());
+            assertFalse(inv.getItem(31).getItemMeta().lore().isEmpty());
             for(int lv=1;lv<=5;lv++){
                 var level=inv.getItem(18+(lv-1)*2);
                 assertEquals(t.id(),plugin.tag(level));
@@ -109,5 +111,33 @@ class GuideTest {
             }
             g.click(45);
         }
+    }
+
+    @Test void guideHidesTechnicalDetails(){
+        var g=new Guide(plugin,()->{});
+        var inv=g.getInventory();
+        var template=inv.getItem(21);
+        assertEquals(Material.BRICK,template.getType());
+        assertEquals(Material.NETHERITE_UPGRADE_SMITHING_TEMPLATE.getKey(),template.getItemMeta().getItemModel());
+        assertFalse(g.click(0));
+        assertTrue(g.click(31));
+        assertTrue(inv.getItem(25).hasItemFlag(ItemFlag.HIDE_ATTRIBUTES));
+    }
+    @Test void guideFeedbackOnlyOnNavigation(){
+        plugin.openTable(p);click(8);tick();
+        var listener=(org.mockbukkit.mockbukkit.entity.PlayerMock)p;
+        int n=listener.getHeardSounds().size();
+        assertEquals(1,n);
+        assertTrue(listener.getHeardSounds().getLast().getSound().endsWith("ui.button.click"));
+        assertEquals(1f,listener.getHeardSounds().getLast().getPitch());
+        click(0);click(21,ClickType.SHIFT_LEFT);
+        assertEquals(n,listener.getHeardSounds().size());
+        click(21);
+        assertEquals(n+1,listener.getHeardSounds().size());
+        assertEquals(.15f,listener.getHeardSounds().getLast().getVolume());
+        plugin.getConfig().set("settings.private-sounds",false);
+        plugin.admin.reload();
+        click(45);
+        assertEquals(n+1,listener.getHeardSounds().size());
     }
 }

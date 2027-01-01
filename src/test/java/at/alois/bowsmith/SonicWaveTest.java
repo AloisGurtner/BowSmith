@@ -83,9 +83,10 @@ class SonicWaveTest {
         try{
             var b=MockBukkit.load(BowSmith.class);
             var s=new Sockets("SONIC,HOUR,RUBY:3,JADE:1");s.identify();
-            var old=b.remnant(s);
+            var old=b.remnant(s).withType(org.bukkit.Material.DISC_FRAGMENT_5);
             old.editMeta(m->m.setItemModel(NamespacedKey.minecraft("bow")));
             var migrated=b.translated(old);
+            assertEquals(BowSmith.BASE,migrated.getType());
             assertEquals(s.encode(),b.stored(migrated).encode());
             assertEquals("bowsmith:broken_bow",migrated.getItemMeta().getCustomModelDataComponent().getStrings().getFirst());
             assertNull(b.translated(migrated));

@@ -44,15 +44,15 @@ class UpdateTest {
     }
     @Test void combineDuplicatesAndDisplayPenalties() {
         var lines=Details.lines(new Sockets("A,C,RUBY:0,RUBY:0")).stream().map(this::plain).toList();
-        assertTrue(lines.contains("✦ Seeker I  ·  0/500 XP"));
-        assertTrue(lines.contains("✦ Curse I  ·  0/500 XP"));
-        assertEquals(2,Collections.frequency(lines,"◆ Blood Gem  Raw"));
-        assertTrue(lines.contains(" +8% Damage"));
-        assertTrue(lines.contains(" -20% Charge Speed"));
+        assertTrue(lines.contains("Seeker I · 0/500 XP"));
+        assertTrue(lines.contains("Curse I · 0/500 XP"));
+        assertEquals(2,Collections.frequency(lines,"Blood Gem ◆◇◇◇"));
+        assertTrue(lines.contains("+8% Damage"));
+        assertTrue(lines.contains("-20% Ability Charge Speed"));
     }
     @Test void hideNeutralModifiers() {
         var lines=Details.lines(new Sockets(",,RUBY:1,JADE:1")).stream().map(this::plain).toList();
         assertFalse(lines.stream().anyMatch(x->x.contains("Damage")));
-        assertTrue(lines.contains(" +9% Charge Speed"));
+        assertTrue(lines.contains("+9% Ability Charge Speed"));
     }
 }

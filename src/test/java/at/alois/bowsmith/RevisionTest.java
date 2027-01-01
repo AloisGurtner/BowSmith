@@ -193,7 +193,7 @@ class RevisionTest {
                 sockets.attach(1,8000,0);
                 var bow=new ItemStack(Material.BOW);
                 plugin.write(bow,sockets);
-                for(int ticks:new int[]{20,30,40,49,50,51}){
+                for(int ticks:new int[]{20,30,33,44,45,46}){
                     var arrow=p.getWorld().spawn(p.getLocation(),org.bukkit.entity.Arrow.class);
                     arrow.setVelocity(new Vector(0,0,3));
                     var event=new org.bukkit.event.entity.EntityShootBowEvent(p,bow,new ItemStack(Material.ARROW),
@@ -202,10 +202,10 @@ class RevisionTest {
                     plugin.combat.drawing.put(p.getUniqueId(),draw);
                     plugin.combat.shoot(event);
                     var shot=plugin.combat.flight.get(arrow);
-                    assertEquals(.3*Math.min(1,(ticks-20)/20.),shot.bonus,1e-8);
-                    assertEquals(ticks==50,type==SONIC?shot.sonic:shot.voidShot);
+                    assertEquals(.4*Math.min(1,(ticks-20)/13.),shot.bonus,1e-8);
+                    assertEquals(ticks==45,type==SONIC?shot.sonic:shot.voidShot);
                     plugin.combat.commit(event);
-                    if(ticks==50)assertEquals(type==SONIC?120:80,
+                    if(ticks==45)assertEquals(type==SONIC?120:80,
                         (type==SONIC?plugin.combat.cooldown:plugin.combat.voidCooldown).get(p.getUniqueId())-Bukkit.getCurrentTick());
                 }
             }
@@ -244,7 +244,7 @@ class RevisionTest {
             assertEquals(30+10*lv,Ballistics.shieldTicks(lv));
             assertFalse(PHASE.instructions(lv).isEmpty());
         }
-        assertEquals(2.72,Ballistics.aim(1));
+        assertEquals(10,Ballistics.aim(1));
         assertEquals(60,new Stats(new Sockets("")).chargeTicks(SONIC));
         assertEquals(30,new Stats(new Sockets(",,JADE:3,JADE:3")).chargeTicks(SONIC));
         for(int ticks:new int[]{15,17,20,25}){

@@ -8,7 +8,10 @@ final class Stats {
     final Sockets slots;
     private static final int STAT_COUNT=Gem.Stat.values().length;
     private final int[] modifiers = new int[STAT_COUNT];
-    Stats(Sockets slots) {
+    final Tuning tuning;
+    Stats(Sockets slots){this(slots,Tuning.DEFAULT);}
+    Stats(Sockets slots,Tuning tuning) {
+        this.tuning=tuning;
         this.slots=slots;
         for(int i=2;i<4;i++) {
             String id=slots.get(i);
@@ -30,10 +33,20 @@ final class Stats {
     double drag() { return (0.99+Math.min(1,percent(DRAG)/100.0)*0.01)/0.99; }
     double lift() { return 0.05*percent(GRAVITY)/100.0; }
     int chargeTicks(Template t){
-        return (int)Math.round(Ballistics.charge(t)*(100-percent(CHARGE))/100.0);
+        return (int)Math.round(Ballistics.charge(t,lv(t))*(100-percent(CHARGE))/100.0);
+    }
+    int activeCharge(Template t){return lv(t)==0?0:chargeTicks(t);}
+    boolean justReady(Template t,int extra,int remaining){
+        if(lv(t)==0 || remaining>0)return false;
+        int need=chargeTicks(t);
+        return extra==need || (extra>need && remaining==0);
     }
     boolean ready(Template t,int extra){return lv(t)>0 && chargeTicks(t)>0 && extra>=chargeTicks(t);}
+    double ironBonus(int used){
+        int lv=lv(Template.IRON);
+        return lv==0?0:Extras.defense(lv)*.01*Math.clamp(used/(20.+chargeTicks(Template.IRON)),0,1);
+    }
     double hourBonus(int extra){
-        return Ballistics.hour(lv(Template.HOUR),extra,chargeTicks(Template.HOUR));
+        return Ballistics.hour(lv(Template.HOUR),extra,chargeTicks(Template.HOUR))*tuning.factor(Template.HOUR);
     }
 }

@@ -18,6 +18,15 @@ final class Visuals {
                 .fallback("Fletching Table").arguments(image).build();
     }
 
+    static Component panel(String name){
+        var image=Component.text("\uE000\uE002\uE003",NamedTextColor.WHITE)
+            .font(Key.key("bowsmith","table"));
+        return Component.translatable().key("menu.bowsmith.panel").fallback(name)
+            .arguments(image,Details.line(name,NamedTextColor.DARK_GRAY)).build();
+    }
+    static void highlight(org.bukkit.inventory.ItemStack item,boolean active){
+        item.editMeta(m->m.setEnchantmentGlintOverride(active));
+    }
     static void model(ItemMeta meta,String name) {
         var data=meta.getCustomModelDataComponent();
         data.setStrings(List.of("bowsmith:"+name.toLowerCase(Locale.ROOT).replace(' ','_')));

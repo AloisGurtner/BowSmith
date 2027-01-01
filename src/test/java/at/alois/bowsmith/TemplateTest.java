@@ -67,8 +67,8 @@ class TemplateTest {
         assertEquals(1,progress.farm(player,new Progress.Kill(world,6001,1,2,3),false));
     }
     @Test void caps(){
-        assertEquals(.30,Ballistics.hour(5,1000,40),1e-8);
-        assertEquals(.36,Ballistics.gold(5,4),1e-8);
+        assertEquals(.40,Ballistics.hour(5,1000,40),1e-8);
+        assertEquals(.40,Ballistics.gold(5,4),1e-8);
         assertEquals(.45,Ballistics.heavy(5,1000),1e-8);
         assertEquals(0,Ballistics.heavy(5,-30));
         assertEquals(40,Ballistics.liftTicks(5,1.5));

@@ -89,7 +89,7 @@ final class Experience implements Listener {
            Bukkit.getCurrentTick()<harvest.getOrDefault(c.player,0)) return;
         harvest.put(c.player,Bukkit.getCurrentTick()+40);
         double before=p.getHealth();
-        p.heal((.5+.5*lv)*new Stats(c.bow).power());
+        p.heal((.5+.5*lv)*new Stats(c.bow).power()*plugin.admin.tuning.factor(HARVEST));
         var start=t.getLocation().add(0,1,0);
         if(p.getHealth()>before && c.bow.level(SILENCE)==0)plugin.audio.heal(p,start.clone());
         if(start.distanceSquared(p.getLocation())<4096) {

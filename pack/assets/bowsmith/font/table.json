@@ -3,7 +3,8 @@
     {
       "type": "space",
       "advances": {
-        "": -5
+        "": -5,
+        "": -166
       }
     },
     {
@@ -13,6 +14,15 @@
       "ascent": 10,
       "chars": [
         ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "bowsmith:font/panel.png",
+      "height": 123,
+      "ascent": 10,
+      "chars": [
+        ""
       ]
     }
   ]

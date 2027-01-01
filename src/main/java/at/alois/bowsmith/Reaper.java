@@ -14,8 +14,14 @@ final class Reaper {
         while(n<GATES.length && souls>=GATES[n])n++;
         return n;
     }
-    static double damage(int souls){
-        return .20+.01*Math.max(0,Math.log(Math.max(1,souls)/2500.)/Math.log(2));
+    private static final int[] PERCENT={0,20,21,22,23,25};
+    static int percent(int level){return PERCENT[level];}
+    static double damage(int level,int souls){
+        return percent(level)/100.+.01*Math.max(0,Math.log(Math.max(1,souls)/2500.)/Math.log(2));
+    }
+    // Vanilla adds Power at impact via the weapon. Spirits have no weapon.
+    static double arrowBase(double base,int power){
+        return power>0?base+.5*(power+1):base;
     }
     static String label(int souls){
         int n=capacity(souls);
@@ -48,6 +54,9 @@ final class Reaper {
         var times=p.getPersistentDataContainer().get(key,PersistentDataType.LONG_ARRAY);
         return times==null?new long[5]:Arrays.copyOf(times,5);
     }
+    static boolean previewFrame(int tick,int playerId){
+        return Math.floorMod(tick,3)==Math.floorMod(playerId,3);
+    }
     String status(Player p,Sockets bow){
         long now=System.currentTimeMillis();
         long[] times=timers(p);
@@ -55,7 +64,7 @@ final class Reaper {
         long left=Long.MAX_VALUE;
         for(int i=0;i<slots;i++)if(times[i]>now)left=Math.min(left,times[i]-now);
         int tick=Bukkit.getCurrentTick();
-        if(n>0 && tick%3==0){
+        if(n>0 && previewFrame(tick,p.getEntityId())){
             var eye=p.getEyeLocation();
             boolean sneaking=p.isSneaking();
             for(int i=0;i<n;i++){
@@ -105,6 +114,19 @@ final class Reaper {
         }
     }
 
+    private final Map<UUID,Integer> chimes=new HashMap<>();
+    void chime(Player player){
+        String key="block.amethyst_block.chime";
+        if(Audio.localVolume<=0 || Audio.muted.contains(key))return;
+        var id=player.getUniqueId();
+        int tick=Bukkit.getCurrentTick();
+        if(chimes.containsKey(id))return;
+        chimes.put(id,tick);
+        player.playSound(player.getLocation(),key,SoundCategory.UI,Audio.gain(3.5*Audio.localVolume/100.),1.25f);
+        Bukkit.getScheduler().runTaskLater(combat.plugin,()->{
+            if(chimes.remove(id,tick) && player.isOnline())player.stopSound(key,SoundCategory.UI);
+        },12L);
+    }
     private record Recharge(long deadline,boolean quiet){}
     private final Map<UUID,List<Recharge>> pending=new HashMap<>();
     void tick(){
@@ -125,7 +147,7 @@ final class Reaper {
                     var bow=combat.plugin.read(player.getInventory().getItemInMainHand());
                     if(bow==null || bow.level(REAPER)==0)bow=combat.plugin.read(player.getInventory().getItemInOffHand());
                     if(bow!=null && bow.level(REAPER)>0 && bow.level(SILENCE)==0)
-                        Audio.local(player,"block.amethyst_block.chime",3.5,.5);
+                        chime(player);
                 }
             }
             return queue.isEmpty();
@@ -146,7 +168,7 @@ final class Reaper {
         }
         return eye;
     }
-    // A small fan around the actual shot (including Seeker). Preserve speed
+    // A small fan around the actual shot before any Seeker turn. Preserve speed
     // and launch formation. Only the spirits deviate from the aimed trajectory.
     static Vector spread(Vector velocity,Point point,double yaw,double jitter,double radius){
         double speed=velocity.length();
@@ -162,10 +184,13 @@ final class Reaper {
         return forward.add(side.multiply(Math.cos(angle)*slope)).add(up.multiply(Math.sin(angle)*slope))
             .normalize().multiply(speed);
     }
-    void launch(Player p,AbstractArrow main,Shot parent){
-        launch(p,main,parent,Reaper::origin);
+    void launch(Player p,AbstractArrow main,Shot parent,int power){
+        launch(p,main,parent,power,Reaper::origin);
     }
     void launch(Player p,AbstractArrow main,Shot parent,Position positions){
+        launch(p,main,parent,0,positions);
+    }
+    void launch(Player p,AbstractArrow main,Shot parent,int power,Position positions){
         int level=parent.lv(REAPER);
         if(level==0 || parent.force<.999)return;
         long[] times=timers(p);
@@ -180,7 +205,8 @@ final class Reaper {
         if(!parent.quiet())Audio.world(parent.start,"entity.vex.charge",.15,1.2);
         var random=java.util.concurrent.ThreadLocalRandom.current();
         double yaw=Math.toRadians(p.getEyeLocation().getYaw());
-        if(parent.lv(Template.GUST)>0 || parent.lv(Template.TIDAL)>0)parent.impulses=new VolleyImpulse();
+        for(var type:List.of(Template.GUST,Template.TIDAL,Template.HOOK))
+            if(!parent.stats.tuning.stacked && parent.lv(type)>0){parent.impulses=new VolleyImpulse(type);break;}
         for(int i=0;i<n;i++){
             var at=positions.get(p,i,n);
 
@@ -188,7 +214,7 @@ final class Reaper {
             var arrow=p.getWorld().spawn(at.setDirection(path),Arrow.class,a->{
                 a.setShooter(p);
                 a.setPickupStatus(AbstractArrow.PickupStatus.DISALLOWED);
-                a.setDamage(main.getDamage());
+                a.setDamage(arrowBase(main.getDamage(),power));
                 a.setCritical(false);
                 a.setVelocity(path);
                 a.setPierceLevel(Ballistics.pierces(parent.lv(PIERCE)));
@@ -197,8 +223,9 @@ final class Reaper {
             });
             if(!arrow.isValid())continue;
             var shot=new Shot(p,arrow,parent.stats,parent.bonus,false,false,parent.audio);
-            shot.spirit=true;shot.iron=parent.iron;
+            shot.spirit=true;
             shot.impulses=parent.impulses;
+            shot.siege=parent.siege;
             shot.gold=parent.gold;
             combat.flight.register(arrow,shot);
         }

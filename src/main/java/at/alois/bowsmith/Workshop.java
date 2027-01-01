@@ -25,22 +25,16 @@ final class Workshop implements Listener {
             m.getPersistentDataContainer().set(plugin.template,PersistentDataType.STRING,id);
             if(white) {
                 m.itemName(line("Prism Gem",WHITE));
-                m.lore(List.of(line("Combine with two matching gems at a crafting table.",GRAY)));
+                m.lore(List.of(line("Used to upgrade gemstones.",GRAY)));
                 Visuals.model(m,"prism_gem");
                 return;
             }
             int q=Gem.tier(id);
             Visuals.model(m,Gem.QUALITY[q]+" "+g.title());
-            m.itemName(line(Gem.QUALITY[q]+" "+g.title(),Details.color(g)));
+            m.itemName(Details.gem(g,q,true));
             var lore=new ArrayList<net.kyori.adventure.text.Component>();
             lore.add(line("+"+g.plus(q)+"% "+g.bonus.label,GREEN));
-            if(g==Gem.AQUAMARINE)lore.add(line("Up to +"+g.plus(q)/10+"% arrow damage at 60 blocks.",GRAY));
-            if(g==Gem.JADE)lore.add(line("Shortens extra charge time only.",GRAY));
-            if(q<3) {
-                lore.add(line("−"+g.minus(q)+"% "+g.penalty.label,RED));
-                lore.add(line("Craft • 2 matching gems + "+Gem.COST[q]+" × Prism Gem",GRAY));
-            }
-            lore.add(line("Place in a Crystal slot at the Fletching Table.",DARK_AQUA));
+            if(q<3)lore.add(line("−"+g.minus(q)+"% "+g.penalty.label,RED));
             m.lore(lore);
         });
         return result;

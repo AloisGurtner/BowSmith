@@ -45,6 +45,7 @@ public class BowSmith extends JavaPlugin implements Listener {
         getServer().getPluginManager().registerEvents(new SkeletonUpgrades(this),this);
         workshop=new Workshop(this);
         workshop.install();
+        getServer().getPluginManager().registerEvents(new GemBook(this),this);
         var copies=new Copies(this);
         copies.install();
         getServer().getPluginManager().registerEvents(copies,this);
@@ -97,9 +98,9 @@ public class BowSmith extends JavaPlugin implements Listener {
     }
 
     // An inert item with the vanilla bow model has no durability or shooting component.
-    private static final Material REMNANT=Material.DISC_FRAGMENT_5;
+    private static final Material REMNANT=Material.BRICK;
     boolean broken(ItemStack item){
-        return item!=null && item.getType()==REMNANT && item.hasItemMeta()
+        return item!=null && (item.getType()==REMNANT || item.getType()==Material.DISC_FRAGMENT_5) && item.hasItemMeta()
             && item.getItemMeta().getPersistentDataContainer().has(broken,PersistentDataType.BYTE);
     }
     boolean selectable(ItemStack item){
@@ -113,17 +114,16 @@ public class BowSmith extends JavaPlugin implements Listener {
     }
     private void brokenVisual(org.bukkit.inventory.meta.ItemMeta meta){
         meta.setItemModel(NamespacedKey.minecraft("stick"));
+        meta.getPersistentDataContainer().set(broken,PersistentDataType.BYTE,(byte)2);
         Visuals.model(meta,"broken_bow");
-        meta.displayName(Details.line("Broken Bow",GRAY));
-        meta.lore(List.of(Details.line("Recover upgrades at a Fletching Table.",GRAY),
-            Details.line("Discarded when empty.",DARK_GRAY)));
+        meta.displayName(Details.line("Broken Bow",DARK_RED));
+        meta.lore(List.of(Details.line("Recover upgrades at a Fletching Table.",GRAY)));
     }
     ItemStack remnant(Sockets s){
         var result=new ItemStack(REMNANT);
         result.editMeta(meta->{
             meta.setMaxStackSize(1);
             brokenVisual(meta);
-            meta.getPersistentDataContainer().set(broken,PersistentDataType.BYTE,(byte)1);
         });
         write(result,s);
         return result;
@@ -193,18 +193,17 @@ public class BowSmith extends JavaPlugin implements Listener {
         result.editMeta(meta->{
             meta.setItemModel(NamespacedKey.minecraft("netherite_upgrade_smithing_template"));
             Visuals.model(meta,t.name);
-            meta.itemName(Details.line("✦ "+Template.label(id,xp),t.legendary()?GOLD:AQUA));
+            meta.itemName(Details.line(Template.label(id,xp),t.legendary()?GOLD:AQUA));
             var lines=new ArrayList<Component>();
-            lines.add(Details.line(t.legendary()?"Legendary Bow Template":"Bow Template",t.legendary()?GOLD:DARK_AQUA));
-            lines.add(Details.line(t.hint,GRAY));
-            lines.add(Details.line(t.detail(level),AQUA));
-            for(String line:t.instructions(level))lines.add(Details.line(line,GRAY));
-            if(t==Template.REAPER) lines.add(Details.line(Reaper.label(souls),AQUA));
+            for(String value:t.description(level).split("[|]"))lines.add(Details.line(value,GRAY));
+            lines.add(Details.line("",GRAY));
+            for(String value:t.attributes(level,souls))lines.add(Details.attribute(value,AQUA));
+            if(t==Template.REAPER)lines.add(Details.souls(souls));
             int low=Template.threshold(level),goal=level==5?8000:Template.threshold(level+1);
             int bars=level==5?10:(int)((xp-low)*10/(goal-low));
             if(level<5)lines.add(Details.line("▰".repeat(bars),GREEN).append(Details.line("▰".repeat(10-bars),DARK_GRAY))
-                .append(Details.line("  "+(int)xp+" / "+goal+" XP",GRAY)));
-            if(t.legendary()) lines.add(Details.line("One per bow • Cannot be copied",YELLOW));
+                .append(Details.line("  "+Details.number((int)xp)+" / "+Details.number(goal)+" XP",GRAY)));
+
             meta.lore(lines);
             var tags=meta.getPersistentDataContainer();
             tags.set(template,PersistentDataType.STRING,id);
@@ -244,7 +243,7 @@ public class BowSmith extends JavaPlugin implements Listener {
                 s.xp[i]=Math.clamp(previous+amount,0,8000);
                 if(previous!=s.xp[i]) changed=true;
                 if(Template.level(s.xp[i])>before) {
-                    p.sendActionBar(Details.line("✦ "+Template.label(s.get(i),s.xp[i])+" unlocked!",GOLD));
+                    p.sendActionBar(Details.line(Template.label(s.get(i),s.xp[i]),Template.rare(s.get(i))?GOLD:AQUA));
                     unlocked=Math.max(unlocked,Template.level(s.xp[i]));
                 }
                 if(s.get(i).equals("REAPER") && soulChange!=0) {
@@ -278,8 +277,8 @@ public class BowSmith extends JavaPlugin implements Listener {
 
     ItemStack translated(ItemStack stack) {
         if(broken(stack)){
-            if(!NamespacedKey.minecraft("bow").equals(stack.getItemMeta().getItemModel()))return null;
-            var migrated=stack.clone();
+            if(stack.getType()==REMNANT && NamespacedKey.minecraft("stick").equals(stack.getItemMeta().getItemModel()) && stack.getPersistentDataContainer().getOrDefault(broken,PersistentDataType.BYTE,(byte)0)==2)return null;
+            var migrated=stack.withType(REMNANT);
             migrated.editMeta(this::brokenVisual);
             var contents=stored(stack);
             if(contents!=null)Details.refresh(migrated,contents);
@@ -304,15 +303,16 @@ public class BowSmith extends JavaPlugin implements Listener {
     }
 
     @Override public List<String> onTabComplete(CommandSender sender,Command cmd,String label,String[] args){
-        if(args.length!=1)return List.of();
-        var choices=sender.hasPermission("bowsmith.debug")?List.of("pack","kit","rules","survival","templates","template","spirits","max","all","raw","cut","polished","pristine","finder","white","inspect","debug","reload"):List.of("pack");
-        if(sender.isOp()){choices=new ArrayList<>(choices);choices.add("admin");}
-        return choices.stream().filter(s->s.startsWith(args[0].toLowerCase(Locale.ROOT))).toList();
+        return CommandGuide.complete(sender,args);
     }
 
     @Override public boolean onCommand(CommandSender sender, Command cmd, String label, String[] args) {
         if (!(sender instanceof Player p)) return false;
         String op = String.join(" ",args).toLowerCase(Locale.ROOT);
+        if(op.isEmpty() || op.equals("help")){CommandGuide.show(p);return true;}
+        op=CommandGuide.aliases.getOrDefault(op,op);
+        if(args.length==2 && args[0].equalsIgnoreCase("testkit") && CommandGuide.grades.contains(args[1].toLowerCase(Locale.ROOT)))
+            op=args[1].toLowerCase(Locale.ROOT);
         if(op.equals("admin")){admin.open(p);return true;}
         if(op.equals("pack")){packs.send(p,true);return true;}
         if(!p.hasPermission("bowsmith.debug")){
@@ -338,6 +338,9 @@ public class BowSmith extends JavaPlugin implements Listener {
         }
         List<ItemStack> kit = new ArrayList<>();
         if(args.length>=2 && args[0].equalsIgnoreCase("template")) {
+            if(args.length>3 || (args.length==3 && !args[2].matches("[1-5]"))){
+                CommandGuide.line(p,"template <name> [1-5]","Example: /bow template gust 5");return true;
+            }
             for(var t:Template.values()) if(t.key().equalsIgnoreCase(args[1])) {
                 int level=1;
                 if(args.length==3 && args[2].matches("[1-5]")) level=Integer.parseInt(args[2]);
@@ -396,7 +399,7 @@ public class BowSmith extends JavaPlugin implements Listener {
                 for(Gem g:Gem.values()) kit.add(item(g.id(q)).asQuantity(16));
             }
             case "kit" -> kit.addAll(List.of(new ItemStack(Material.BOW),item("A"),item("B"),item("RUBY:0"),item("SAPPHIRE:0")));
-            default -> { return false; }
+            default -> { CommandGuide.show(p);return true; }
         }
         int free = 0;
         for(var stack : p.getInventory().getStorageContents()) if(stack==null) free++;
@@ -411,11 +414,13 @@ public class BowSmith extends JavaPlugin implements Listener {
 
     private final class Menu implements InventoryHolder {
         final Inventory inv=Bukkit.createInventory(this,TableLayout.SIZE,Visuals.title());
+        final UUID owner;
         int slot=-1;
         ItemStack bow;
         Sockets sockets=new Sockets("");
 
         Menu(Player p) {
+            owner=p.getUniqueId();
             // Occupied, non-stackable with ordinary panes, and no tooltip.
             // This also stops the client predicting a shift transfer to a blank cell.
             var background=new ItemStack(Material.WHITE_STAINED_GLASS_PANE);
@@ -459,7 +464,7 @@ public class BowSmith extends JavaPlugin implements Listener {
                 var icon=new ItemStack(Material.GRAY_STAINED_GLASS_PANE);
                 icon.editMeta(m->{
                     Visuals.model(m,"empty_bow");
-                    m.displayName(Details.line("Select a bow from your inventory",WHITE));
+                    m.displayName(Details.line("Bow",WHITE));
                 });
                 inv.setItem(TableLayout.BOW,icon);
             }
@@ -468,18 +473,17 @@ public class BowSmith extends JavaPlugin implements Listener {
                 if(!id.isEmpty()) { inv.setItem(TableLayout.position(i),socketItem(sockets,i)); continue; }
                 if(broken(bow)){
                     var locked=new ItemStack(Material.GRAY_STAINED_GLASS_PANE);
-                    locked.editMeta(m->{Visuals.model(m,"locked");m.displayName(Details.line("Broken Bow • Removal only",GRAY));});
+                    locked.editMeta(m->{Visuals.model(m,"locked");m.setHideTooltip(true);});
                     inv.setItem(TableLayout.position(i),locked);
                     continue;
                 }
                 boolean upgrade=i<2;
                 var pane=new ItemStack(upgrade?Material.LIGHT_BLUE_STAINED_GLASS_PANE:Material.LIME_STAINED_GLASS_PANE);
-                String title=upgrade?"✦ Bow Template":"◆ Crystal";
-                String hint=bow==null?"Select a bow first.":upgrade?"Two different effects · One legendary":"Matching crystals can stack.";
+                String title=bow==null?"Select a bow first.":upgrade?"Bow Template":"Gemstone";
                 pane.editMeta(m->{
                     Visuals.model(m,upgrade?"empty_template":"empty_crystal");
-                    m.displayName(Details.line(title,upgrade?AQUA:GREEN));
-                    m.lore(List.of(Details.line(hint,GRAY)));
+                    m.displayName(Details.line(title,bow==null?GRAY:upgrade?AQUA:GREEN));
+
                 });
                 inv.setItem(TableLayout.position(i),pane);
             }
@@ -581,10 +585,11 @@ public class BowSmith extends JavaPlugin implements Listener {
         if(!(Gem.parse(id)!=null || Sockets.TEMPLATES.contains(id))) {
             Audio.reject(p); return;
         }
-        if(!(target<0?menu.sockets.add(id):menu.sockets.place(target,id))) {
+        if(!(target<0?menu.sockets.add(id,admin.tuning.pairs):menu.sockets.place(target,id,admin.tuning.pairs))) {
             Audio.reject(p);
             return;
         }
+        menu.sockets.identify();
         if(Template.by(id)!=null) menu.sockets.attach(menu.sockets.get(0).equals(id)?0:1,xp(stack),souls(stack));
         var left=stack.getAmount()==1?null:stack.asQuantity(stack.getAmount()-1);
         menu.save(inv);
@@ -599,15 +604,19 @@ public class BowSmith extends JavaPlugin implements Listener {
     public void drag(InventoryDragEvent e) {
         if(e.getView().getTopInventory().getHolder() instanceof Guide){e.setCancelled(true);return;}
         if(!(e.getView().getTopInventory().getHolder() instanceof Menu menu)) return;
+        if(!menu.owner.equals(e.getWhoClicked().getUniqueId())){e.setCancelled(true);return;}
         for(int raw:e.getRawSlots()) {
             if(raw<menu.inv.getSize() || (menu.slot>=0 && e.getView().convertSlot(raw)==menu.slot)) {
                 e.setCancelled(true);
                 int target=TableLayout.socket(raw);
                 if(target<0 || e.getRawSlots().size()!=1 || !(e.getWhoClicked() instanceof Player p)) return;
+                if(menu.slot<0 || !menu.sockets.get(target).isEmpty())return;
                 var before=e.getOldCursor().clone();
+                int selected=menu.slot;
+                var snapshot=menu.bow.clone();
                 Bukkit.getScheduler().runTask(this,()->{
                     if(p.isOnline() && p.getOpenInventory().getTopInventory().getHolder()==menu &&
-                       p.getGameMode()!=GameMode.SPECTATOR && before.equals(p.getItemOnCursor()))
+                       p.getGameMode()!=GameMode.SPECTATOR && selected==menu.slot && snapshot.equals(menu.bow) && before.equals(p.getItemOnCursor()))
                         insert(p,menu,target,-1);
                 });
                 return;
@@ -622,13 +631,13 @@ public class BowSmith extends JavaPlugin implements Listener {
             if(e.getWhoClicked() instanceof Player p && p.isOnline() && p.getOpenInventory().getTopInventory().getHolder()==guide && p.getGameMode()!=GameMode.SPECTATOR
                 && e.getCursor().getType().isAir() && (e.getClick()==ClickType.LEFT || e.getClick()==ClickType.RIGHT)){
                 if(guide.exit(e.getRawSlot()))switchView(p,guide,guide.returnToTable);
-                else guide.click(e.getRawSlot());
+                else if(guide.click(e.getRawSlot()))Audio.guideClick(p);
             }
             return;
         }
         if(!(e.getView().getTopInventory().getHolder() instanceof Menu menu)) return;
         e.setCancelled(true);
-        if(!(e.getWhoClicked() instanceof Player p) || !p.isOnline() || p.getOpenInventory().getTopInventory().getHolder()!=menu || p.getGameMode()==GameMode.SPECTATOR) return;
+        if(!(e.getWhoClicked() instanceof Player p) || !menu.owner.equals(p.getUniqueId()) || !p.isOnline() || p.getOpenInventory().getTopInventory().getHolder()!=menu || p.getGameMode()==GameMode.SPECTATOR) return;
         if(e.getClick()!=ClickType.LEFT && e.getClick()!=ClickType.RIGHT &&
            e.getClick()!=ClickType.SHIFT_LEFT && e.getClick()!=ClickType.SHIFT_RIGHT) return;
         var cursor=e.getCursor();
@@ -641,7 +650,7 @@ public class BowSmith extends JavaPlugin implements Listener {
                     }
                     p.openInventory(menu.inv);
                 });
-                p.openInventory(guide.getInventory());
+                if(p.openInventory(guide.getInventory())!=null)Audio.guideClick(p);
             });
             return;
         }

@@ -24,70 +24,99 @@ final class Details {
         });
     }
     static String amount(int n) { return (n>0?"+":"")+n+"%"; }
-    static Component progress(double xp){
-        int level=Template.level(xp);
-        String status=level==5?"MAX":(int)xp+"/"+Template.threshold(level+1)+" XP";
-        return text("  ·  ",DARK_GRAY).append(text(status,level==5?GOLD:DARK_AQUA));
+    static String number(int value){return String.format(Locale.US,"%,d",value);}
+    static Component attribute(String value,TextColor color){
+        String symbol=value.substring(0,1);
+        var glyph=text(symbol).font(net.kyori.adventure.key.Key.key("bowsmith","marks"));
+        // Unpacked clients only see the standard character.
+        return Component.translatable().key("tooltip.bowsmith.mark").fallback(symbol).arguments(glyph)
+            .color(color).decoration(TextDecoration.ITALIC,false).build().append(text(value.substring(1)));
     }
-    static List<Component> lines(Sockets s) {
+    static Component souls(int n){
+        int count=Reaper.capacity(n);
+        return attribute("☠ "+number(n)+(count<5?"/"+number(Reaper.GATES[count]):"")+" Souls",LIGHT_PURPLE);
+    }
+    static Component gem(Gem g,int q,boolean grade){
+        return line((grade?Gem.QUALITY[q]+" ":"")+g.title()+" "+"◆".repeat(q+1),color(g))
+            .append(text("◇".repeat(3-q),DARK_GRAY));
+    }
+    static List<Component> lines(Sockets s){return lines(s,false);}
+    static List<Component> lines(Sockets s,boolean broken){
         var lore=new ArrayList<Component>();
-        for(int i=0;i<2;i++) if(!s.get(i).isEmpty())
-            lore.add(line("✦ ",Template.rare(s.get(i))?GOLD:AQUA)
-                .append(text(Template.label(s.get(i),s.xp[i]),GRAY)).append(progress(s.xp[i])));
-        if(s.level(Template.REAPER)>0) lore.add(line(Reaper.label(s.souls),AQUA));
-        for(int i=2;i<4;i++) {
-            var id=s.get(i);
-            if(id.isEmpty()) continue;
+        for(int i=0;i<2;i++) if(!s.get(i).isEmpty()){
+            var row=line(Template.label(s.get(i),s.xp[i]),Template.rare(s.get(i))?GOLD:AQUA);
+            int level=Template.level(s.xp[i]);
+            if(level<5)row=row.append(text(" · "+number((int)s.xp[i])+"/"+number(Template.threshold(level+1))+" XP",GRAY));
+            lore.add(row);
+            if(Template.by(s.get(i))==Template.REAPER)lore.add(souls(s.souls));
+        }
+        boolean first=true;
+        for(int i=2;i<4;i++){
+            String id=s.get(i);
+            if(id.isEmpty())continue;
+            if(first && !lore.isEmpty())lore.add(line("",GRAY));
+            first=false;
             var g=Gem.parse(id);
-            if(g==null) lore.add(line("◆ Legacy socket",GRAY));
-            else lore.add(line("◆ "+g.title(),color(g)).append(text("  "+Gem.QUALITY[Gem.tier(id)],GRAY)));
+            lore.add(g==null?line("Legacy socket",GRAY):gem(g,Gem.tier(id),false));
         }
+        if(broken)return lore;
         var stats=new Stats(s);
-        boolean heading=false;
-        for(var stat:Gem.Stat.values()) {
+        boolean gap=true;
+        for(int sign:new int[]{1,-1})for(var stat:Gem.Stat.values()){
             int n=stats.percent(stat);
-            if(n==0) continue;
-            if(!heading) {
-                lore.add(line("",GRAY));
-                lore.add(line("When in use:",GRAY));
-                heading=true;
-            }
-            lore.add(line(" "+amount(n)+" "+stat.label,n>0?BLUE:RED));
+            if(n*sign<=0)continue;
+            if(gap){lore.add(line("",GRAY));gap=false;}
+            lore.add(line(amount(n)+" "+stat.label,n>0?GREEN:RED));
         }
-        if(stats.windMax()>0)lore.add(line(" +"+stats.windMax()+"% arrow damage at 60+ blocks",BLUE));
-        if(stats.percent(Gem.Stat.CHARGE)!=0)for(var type:List.of(Template.HOUR,Template.IRON,Template.SONIC,Template.VOID)){
-            if(stats.lv(type)>0)lore.add(line(String.format(Locale.ROOT," %s · %.2fs extra",type.name,stats.chargeTicks(type)/20.0),AQUA));
-        }
+        if(stats.windMax()>0)lore.add(line("+"+stats.windMax()+"% Damage at 60+ Blocks",GREEN));
         return lore;
     }
     private static final String WEAR="bowsmith.durability";
+    private static final String BOTH=WEAR+".both";
+    static void hideWear(ItemStack item){
+        var display=item.getData(TOOLTIP_DISPLAY);
+        var flags=new HashSet<>(display==null?Set.<io.papermc.paper.datacomponent.DataComponentType>of():display.hiddenComponents());
+        flags.add(DAMAGE);
+        flags.add(MAX_DAMAGE);
+        item.setData(TOOLTIP_DISPLAY,TooltipDisplay.tooltipDisplay().hideTooltip(display!=null && display.hideTooltip()).hiddenComponents(flags).build());
+    }
     static boolean refresh(ItemStack bow, Sockets s) {
         var old=bow.lore();
         List<Component> lore=new ArrayList<>();
-        boolean owned=false;
+        boolean owned=false,ownMax=false;
         if(old!=null)for(Component row:old){
-            if(WEAR.equals(row.insertion()))owned=true;
+            if(BOTH.equals(row.insertion())){owned=true;ownMax=true;}
+            else if(WEAR.equals(row.insertion()))owned=true;
             else if(!MARK.equals(row.insertion()))lore.add(row);
         }
-        for(Component row:lines(s))lore.add(row.insertion(MARK));
+        if(s.count()>0 && (!lore.isEmpty() || bow.getType()==Material.BOW && !bow.getEnchantments().isEmpty()))
+            lore.add(line("",GRAY).insertion(MARK));
+        for(Component row:lines(s,bow.getType()!=Material.BOW))lore.add(row.insertion(MARK));
         // Preserve other plugins' hidden components and restore vanilla on removal.
         boolean isBow=bow.getType()==Material.BOW;
         var display=isBow?bow.getData(TOOLTIP_DISPLAY):null;
         boolean hidden=display!=null && display.hiddenComponents().contains(DAMAGE);
+        boolean maxHidden=display!=null && display.hiddenComponents().contains(MAX_DAMAGE);
         boolean show=false;
         if(isBow && s.count()>0 && (owned || !hidden)
                 && bow.getItemMeta() instanceof Damageable meta && !meta.isUnbreakable()){
             int max=meta.hasMaxDamage()?meta.getMaxDamage():Material.BOW.getMaxDurability();
             int left=Math.clamp(max-meta.getDamage(),0,max);
-            lore.add(line("Durability: "+left+" / "+max,GRAY).insertion(WEAR));
+            lore.add(line("Durability: "+left+" / "+max,GRAY).insertion(ownMax || !maxHidden?BOTH:WEAR));
             show=true;
         }
         boolean changed=!Objects.equals(lore,old) && !(old==null && lore.isEmpty());
         if(changed)bow.lore(lore.isEmpty()?null:lore);
         if(isBow && BowTrims.sync(bow,s))changed=true;
-        if(!isBow || (!owned && !show) || hidden==show)return changed;
+        if(!isBow || (!owned && !show))return changed;
+        if(show){
+            if(hidden && maxHidden)return changed;
+            hideWear(bow);
+            return true;
+        }
         var flags=new HashSet<>(display==null?Set.<io.papermc.paper.datacomponent.DataComponentType>of():display.hiddenComponents());
-        if(show)flags.add(DAMAGE);else flags.remove(DAMAGE);
+        flags.remove(DAMAGE);
+        if(ownMax)flags.remove(MAX_DAMAGE);
         boolean all=display!=null && display.hideTooltip();
         if(flags.isEmpty() && !all)bow.resetData(TOOLTIP_DISPLAY);
         else bow.setData(TOOLTIP_DISPLAY,TooltipDisplay.tooltipDisplay().hideTooltip(all).hiddenComponents(flags).build());

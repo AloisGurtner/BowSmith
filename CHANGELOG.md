@@ -1,5 +1,16 @@
 # BowSmith releases
 
+## v0.19.1 · Public beta
+
+- Refresh the vanilla recipe book after crafting or moving gems. Check the exact grade and Prism Gem cost, including ingredients in the grid. Unsupported servers use the vanilla estimate.
+- Offer the published 0.19.0 resource pack on join. Existing custom download URLs, explicit checksums and distribution modes are preserved.
+
+## v0.14–0.19.0 · Changes since the previous public plugin
+
+- Added tab navigation to the Fletching Guide and operator menus, shorter tooltips, grade diamonds, and clearer Geode Finder directions.
+- Added individual effect strength settings and optional legendary pairs. Adjusted combat balance, Soul Reaper damage and charge times.
+- Updated the logo and bow visuals. Expanded progression, performance and inventory tests.
+
 ## v0.13.0 · Public beta
 
 Changes since 0.9.1

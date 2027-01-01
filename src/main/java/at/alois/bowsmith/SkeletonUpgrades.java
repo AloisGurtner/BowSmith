@@ -53,11 +53,11 @@ final class SkeletonUpgrades implements Listener {
         if(!data.has(key,PersistentDataType.STRING))return;
         var s=b.admin.active(BowSmith.decode(data.get(key,PersistentDataType.STRING)));
         if(s==null)return;
-        var stats=new Stats(s);
+        var stats=new Stats(s,b.admin.tuning);
         var shot=new Shot(mob,arrow,stats,0,false,false);
         double speed=stats.factor(Gem.Stat.SPEED);
         arrow.setVelocity(arrow.getVelocity().multiply(speed));
         arrow.setDamage(arrow.getDamage()/speed);
-        b.combat.flight.register(arrow,shot);
+        b.combat.stage(event,arrow,shot);
     }
 }

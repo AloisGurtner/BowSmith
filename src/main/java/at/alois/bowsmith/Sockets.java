@@ -43,7 +43,7 @@ final class Sockets {
             if (!slots[i].isEmpty() && !(i < 2 ? TEMPLATES.contains(slots[i]) : gem(slots[i])))
                 throw new IllegalArgumentException();
         }
-        if (Template.rare(slots[0]) && Template.rare(slots[1])) throw new IllegalArgumentException();
+        if (Template.rare(slots[0]) && Template.rare(slots[1]) && (token[0].isEmpty() || token[1].isEmpty())) throw new IllegalArgumentException();
         if (mythic(slots[2]) && mythic(slots[3])) throw new IllegalArgumentException();
         if (!slots[0].isEmpty() && slots[0].equals(slots[1])) throw new IllegalArgumentException();
     }
@@ -64,20 +64,22 @@ final class Sockets {
     static boolean mythic(String id) { return id.startsWith("*") && GEMS.contains(id.substring(1)); }
     static boolean gem(String id) { return Gem.parse(id)!=null || GEMS.contains(id) || mythic(id); }
 
-    boolean place(int index,String id) {
+    boolean place(int index,String id) {return place(index,id,false);}
+    boolean place(int index,String id,boolean pairs) {
         if(index<0 || index>=4 || !slots[index].isEmpty()) return false;
         if(index<2) {
-            if((Template.rare(id) && Template.rare(slots[1-index])) || !TEMPLATES.contains(id) || slots[1-index].equals(id)) return false;
+            if((!pairs && Template.rare(id) && Template.rare(slots[1-index])) || !TEMPLATES.contains(id) || slots[1-index].equals(id)) return false;
         } else if(Gem.parse(id)==null) return false;
         slots[index]=id;
         return true;
     }
 
-    boolean add(String id) {
+    boolean add(String id) {return add(id,false);}
+    boolean add(String id,boolean pairs) {
         int start = TEMPLATES.contains(id) ? 0 : 2;
         if (start == 2 && !gem(id)) return false;
         if (mythic(id) && (mythic(slots[2]) || mythic(slots[3]))) return false;
-        if (Template.rare(id) && (Template.rare(slots[0])||Template.rare(slots[1]))) return false;
+        if (!pairs && Template.rare(id) && (Template.rare(slots[0])||Template.rare(slots[1]))) return false;
         if (start == 0 && Arrays.asList(slots).contains(id)) return false;
         for (int i = start; i < start + 2; i++) {
             if (slots[i].isEmpty()) {

@@ -19,28 +19,6 @@ final class Flight implements Listener {
         if(s.sonic)s.waveStart=a.getLocation();
         if(s.quiet()) a.setSilent(true);
     }
-    void aim(Player p,AbstractArrow arrow,Shot s){
-        if(s.lv(SEEK)==0)return;
-        var velocity=arrow.getVelocity();
-        if(velocity.lengthSquared()<.001)return;
-        var heading=velocity.clone().normalize();
-        double limit=Math.toRadians(Ballistics.aim(s.lv(SEEK))*Math.min(1.2,s.power()));
-        double best=limit;
-        Vector selected=null;
-        for(var t:p.getWorld().getNearbyLivingEntities(s.start,96)) {
-            if(!(t instanceof Enemy || t instanceof Player)) continue;
-            var dir=t.getBoundingBox().getCenter().subtract(s.start.toVector());
-            if(dir.lengthSquared()<.1 || dir.lengthSquared()>96*96) continue;
-            double angle=heading.angle(dir);
-            if(angle<best && combat.effects.eligible(p,t) && p.hasLineOfSight(t)){best=angle;selected=dir.normalize();}
-        }
-        if(selected!=null){
-            s.corrected=best>1e-6;
-            arrow.setVelocity(selected.clone().multiply(velocity.length()));
-            var point=s.start.clone();
-            for(int i=0;i<5;i++)p.getWorld().spawnParticle(Particle.END_ROD,point.add(selected.clone().multiply(.35)),1,.03,.03,.03,0);
-        }
-    }
     static boolean trail(int active,int tick,int entity){
         return active<=48 || ((tick^entity)&1)==0;
     }
@@ -60,6 +38,7 @@ final class Flight implements Listener {
             if(s.spirit && trail(active,now,a.getEntityId()) && !s.quiet())a.getWorld().spawnParticle(Particle.SOUL_FIRE_FLAME,a.getLocation(),1,0,0,0,0);
             s.peakY=Math.max(s.peakY,a.getY());
             if(s.sonic && !s.spent())waves.add(a);
+            if(s.seeker!=null)s.seeker.tick(combat.effects,a,s);
             if(!a.isInWater() && a.hasGravity() && a.getTicksLived()>0 &&
                 (s.stats.lift()!=0 || s.stats.drag()!=1)) {
                 var v=a.getVelocity();
@@ -117,7 +96,7 @@ final class Flight implements Listener {
             if(pass(e,a,s,block,at,v))return;
             int level=s.lv(RICO);
             if(face!=null && s.bounces<Ballistics.pierces(level)) {
-                double keep=Ballistics.retain(Ballistics.bounce(level),s.power());
+                double keep=s.retention(RICO,Ballistics.retain(Ballistics.bounce(level),s.power()));
                 var reflected=v.clone().subtract(normal.clone().multiply(2*v.dot(normal))).multiply(keep);
                 if(reflected.lengthSquared()>.04) {
                     s.bounces++;
@@ -151,7 +130,7 @@ final class Flight implements Listener {
         if(!redirect(e,a,s,point,v,1))return false;
         s.walls+=exit.cost();
         if(unrestricted==0){s.phased=true;Audio.phase(s,hit,point);}
-        if(unrestricted==0)s.retained*=Ballistics.phaseLoss(exit.cost(),s.power());
+        if(unrestricted==0)s.retained*=s.retention(PHASE,Ballistics.phaseLoss(exit.cost(),s.power()));
         if(s.sonic)SonicWave.visual(point,v,org.bukkit.Bukkit.getCurrentTick());
         else world.spawnParticle(Particle.PORTAL,point,10,.12,.12,.12,.12);
         return true;

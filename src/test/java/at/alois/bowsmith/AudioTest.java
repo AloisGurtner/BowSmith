@@ -33,7 +33,7 @@ class AudioTest {
     }
     @Test void heavyStages(){
         int tier=0;
-        for(int d:new int[]{4,10,18,24}){
+        for(int d:new int[]{4,8,12,16}){
             assertEquals(tier,Audio.weight(d-.01));
             assertEquals(++tier,Audio.weight(d));
         }
@@ -102,10 +102,11 @@ class AudioTest {
             var shot=new Shot(p,arrow,new Stats(new Sockets("A,,,")),0,false,false);
             Audio.release(p,shot);
             assertTrue(p.getHeardSounds().isEmpty());
-            shot.corrected=true;
-            Audio.release(p,shot);
-            assertEquals(2,p.getHeardSounds().size());
-            assertEquals(1.125f,p.getHeardSounds().getFirst().getVolume());
+            Audio.seek(p,shot);
+            Audio.seek(p,shot);
+            assertTrue(p.getHeardSounds().getFirst().getSound().endsWith("ui.button.click"));
+            assertEquals(1.8f,p.getHeardSounds().getFirst().getPitch());
+            assertEquals(1,p.getHeardSounds().size());
         } finally {MockBukkit.unmock();}
     }
 }

@@ -21,24 +21,28 @@ final class Combat implements Listener {
     static final class Draw {
         final String raw;
         final Stats stats;
-        int used, lastSent, progress, seconds;
+        int used, lastSent, progress, seconds, voidSeconds;
         String spirits;
-        Draw(String raw,Sockets slots){this.raw=raw;stats=new Stats(slots);}
+        Draw(String raw,Sockets slots,Admin admin){this.raw=raw;stats=new Stats(slots,admin==null?Tuning.DEFAULT:admin.tuning);}
         static Draw reuse(Draw previous,String raw){return reuse(previous,raw,null);}
         static Draw reuse(Draw previous,String raw,Admin admin){
             if(raw==null)return null;
             if(previous!=null && raw.equals(previous.raw))return previous;
             var slots=BowSmith.decode(raw);
             if(admin!=null)slots=admin.active(slots);
-            return slots==null?null:new Draw(raw,slots);
+            return slots==null?null:new Draw(raw,slots,admin);
         }
         // Keep the action bar alive, but avoid rebuilding unchanged percentages and timers.
         boolean refresh(int now,int extra,int remaining,String text){
-            int ticks=(stats.lv(HOUR)>0 || stats.lv(IRON)>0)?stats.chargeTicks(HOUR):0;
-            if(stats.lv(SONIC)>0 || stats.lv(VOID)>0)ticks=Math.max(ticks,stats.chargeTicks(SONIC));
+            return refresh(now,extra,remaining,0,text);
+        }
+        boolean refresh(int now,int extra,int remaining,int vortex,String text){
+            int voidTime=(Math.max(0,vortex)+19)/20;
+            int ticks=Math.max(Math.max(stats.activeCharge(HOUR),stats.activeCharge(IRON)),
+                Math.max(stats.activeCharge(SONIC),stats.activeCharge(VOID)));
             int next=Math.clamp(extra,stats.lv(IRON)>0?-20:0,ticks), countdown=(Math.max(0,remaining)+19)/20;
-            if(now-lastSent<20 && next==progress && seconds==countdown && text.equals(spirits))return false;
-            lastSent=now;progress=next;seconds=countdown;spirits=text;
+            if(now-lastSent<20 && next==progress && seconds==countdown && voidSeconds==voidTime && text.equals(spirits))return false;
+            lastSent=now;progress=next;seconds=countdown;voidSeconds=voidTime;spirits=text;
             return true;
         }
     }
@@ -55,10 +59,20 @@ final class Combat implements Listener {
         Bukkit.getScheduler().runTaskTimer(plugin,this::tick,1L,1L);
     }
     final Set<UUID> charging=new HashSet<>();
+    private static final Particle.DustOptions READY=new Particle.DustOptions(Color.fromRGB(0xFFD676),.45f);
+    static Location readyPoint(Location eye,int side){
+        // Camera-relative so a steep pitch never puts the cue back on the crosshair.
+        return eye.clone().add(eye.getDirection().multiply(1.25)).add(Reaper.offset(eye,.30*side,-.14));
+    }
+    private static void readyCue(Player p){
+        var eye=p.getEyeLocation();
+        for(int side=-1;side<=1;side+=2)
+            p.spawnParticle(Particle.DUST,readyPoint(eye,side),1,0,0,0,0,READY);
+    }
     void clearBar(Player p){
         if(charging.remove(p.getUniqueId()))p.sendActionBar(net.kyori.adventure.text.Component.empty());
     }
-    void close(){ flight.shots.clear(); drawing.clear(); Bukkit.getOnlinePlayers().forEach(this::clearBar); }
+    void close(){ staged.clear(); flight.shots.clear(); drawing.clear(); Bukkit.getOnlinePlayers().forEach(this::clearBar); }
     void tick(){
         int now=Bukkit.getCurrentTick();
         for(Player p:Bukkit.getOnlinePlayers()){
@@ -70,18 +84,18 @@ final class Combat implements Listener {
             var s=draw.stats;
             int used=draw.used=p.getActiveItemUsedTime();
             int full=20;
-            int remaining=(s.lv(VOID)>0?voidCooldown:cooldown).getOrDefault(id,0)-now;
+            int remaining=s.lv(SONIC)>0?cooldown.getOrDefault(id,0)-now:-1;
+            int vortex=s.lv(VOID)>0?voidCooldown.getOrDefault(id,0)-now:-1;
             String spirits=s.lv(REAPER)>0?reaper.status(p,s.slots):"";
-            if(draw.refresh(now,used-full,remaining,spirits)){
-                var bar=Charge.display(s,used-full,remaining,spirits);
+            if(draw.refresh(now,used-full,remaining,vortex,spirits)){
+                var bar=Charge.display(s,used-full,remaining,vortex,spirits);
                 if(bar!=null){charging.add(id);p.sendActionBar(bar);}else clearBar(p);
             }
-            boolean shortReady=used==full+s.chargeTicks(HOUR) && (s.lv(HOUR)>0 || s.lv(IRON)>0);
-            boolean longReady=(used==full+s.chargeTicks(SONIC) || (remaining==0 && now>0 && used>full+s.chargeTicks(SONIC))) && (s.lv(VOID)>0 || s.lv(SONIC)>0) && remaining<=0;
+            int extra=used-full;
+            boolean shortReady=s.justReady(HOUR,extra,-1)||s.justReady(IRON,extra,-1);
+            boolean longReady=s.justReady(SONIC,extra,remaining)||s.justReady(VOID,extra,vortex);
             Audio.draw(p,s,used-full,remaining,shortReady,longReady);
-            if(shortReady || longReady) {
-                p.spawnParticle(Particle.WAX_ON,p.getEyeLocation().add(p.getEyeLocation().getDirection()),8,.1,.1,.1,.02);
-            }
+            if(shortReady || longReady)readyCue(p);
         }
         flight.tick();effects.tick();extras.tick(now);reaper.tick();
         if(now%100==0) {
@@ -93,13 +107,19 @@ final class Combat implements Listener {
         }
     }
 
+    // Keep the original projectile identity until later listeners have had their say.
+    private final Map<EntityShootBowEvent,UUID> staged=new IdentityHashMap<>();
+    void stage(EntityShootBowEvent event,AbstractArrow arrow,Shot shot){
+        staged.put(event,arrow.getUniqueId());
+        flight.register(arrow,shot);
+    }
     @EventHandler(priority=EventPriority.HIGH,ignoreCancelled=true)
     public void shoot(EntityShootBowEvent e) {
         if(!(e.getEntity() instanceof Player p)||!(e.getProjectile() instanceof AbstractArrow a))return;
         String data=plugin.bowData(e.getBow());
         var sockets=plugin.admin.active(BowSmith.decode(data));
         if(sockets==null)return;
-        var stats=new Stats(sockets);
+        var stats=new Stats(sockets,plugin.admin.tuning);
         var id=p.getUniqueId();
         clearBar(p);
         var last=drawing.remove(id);
@@ -110,34 +130,37 @@ final class Combat implements Listener {
         int now=Bukkit.getCurrentTick();
         boolean sonic=stats.ready(SONIC,extra) && cooldown.getOrDefault(id,0)<=now;
         boolean vortex=stats.ready(VOID,extra) && voidCooldown.getOrDefault(id,0)<=now;
-        int gold=0;
-        for(ItemStack item:p.getInventory().getArmorContents())
-            if(item!=null && item.getType().name().startsWith("GOLDEN_"))gold++;
-        double bonus=Ballistics.gold(stats.lv(GOLD),gold)+stats.hourBonus(extra);
+        var gold=stats.lv(GOLD)>0?Gilded.worn(p.getInventory().getArmorContents()):Gilded.NONE;
+        double bonus=gold.bonus(stats.lv(GOLD))*stats.tuning.factor(GOLD)+stats.hourBonus(extra)+stats.ironBonus(used);
         Shot s=new Shot(p,a,stats,bonus,sonic,vortex);
-        s.force=force;s.iron=force>=.999 && stats.ready(IRON,extra);
-        if(stats.lv(GOLD)>0)s.gold=gold;
-        flight.aim(p,a,s);
+        s.force=force;
+        s.gold=gold.pieces()+gold.trims();
         double speed=stats.factor(SPEED);
         a.setVelocity(a.getVelocity().multiply(speed));
         a.setDamage(a.getDamage()/speed);
         if(stats.lv(PIERCE)>0) a.setPierceLevel(Ballistics.pierces(stats.lv(PIERCE)));
-        flight.register(a,s);
-        if(s.quiet()) {
-            silentShot.put(id,now+2);
-            Bukkit.getScheduler().runTask(plugin,()->{
-                if(!e.isCancelled()) for(var viewer:s.start.getWorld().getNearbyPlayers(s.start,32))
-                    viewer.stopSound(Sound.ENTITY_ARROW_SHOOT,SoundCategory.PLAYERS);
-            });
-        }
+        stage(e,a,s);
         if(plugin.debug.contains(id)) p.sendMessage(String.format(Locale.US,"Draw %.0f%% (%d/%d ticks) | Speed %.2f | Charge %.2fs | Bonus %.1f%%",
             force*100,used,20,a.getVelocity().length(),extra/20.,bonus*100));
     }
 
-    @EventHandler(priority=EventPriority.MONITOR,ignoreCancelled=true)
+    @EventHandler(priority=EventPriority.MONITOR)
     public void commit(EntityShootBowEvent e) {
+        UUID original=staged.remove(e);
+        if(original==null)return;
+        if(e.isCancelled() || !original.equals(e.getProjectile().getUniqueId())){
+            flight.shots.remove(original);
+            return;
+        }
         Shot s=flight.get(e.getProjectile());
         if(s==null || !(e.getEntity() instanceof Player p))return;
+        if(s.quiet()){
+            silentShot.put(s.owner,Bukkit.getCurrentTick()+2);
+            Bukkit.getScheduler().runTask(plugin,()->{
+                if(s.start.isWorldLoaded())for(var viewer:s.start.getWorld().getNearbyPlayers(s.start,32))
+                    viewer.stopSound(Sound.ENTITY_ARROW_SHOOT,SoundCategory.PLAYERS);
+            });
+        }
         if(s.voidShot)voidCooldown.put(s.owner,Bukkit.getCurrentTick()+80);
         if(s.sonic) {
             cooldown.put(s.owner,Bukkit.getCurrentTick()+Ballistics.sonicCooldown(s.lv(SONIC)));
@@ -145,7 +168,7 @@ final class Combat implements Listener {
         }
         if(s.stats.slots.count()==4)plugin.milestones.equipped(p,s.stats.slots,false);
         Audio.release(p,s);
-        if(e.getProjectile() instanceof AbstractArrow main)reaper.launch(p,main,s);
+        if(e.getProjectile() instanceof AbstractArrow main)reaper.launch(p,main,s,e.getBow()==null?0:e.getBow().getEnchantmentLevel(org.bukkit.enchantments.Enchantment.POWER));
     }
 
     @EventHandler(priority=EventPriority.HIGH,ignoreCancelled=true)
@@ -157,7 +180,7 @@ final class Combat implements Listener {
         if(!s.sonic && s.lv(PIERCE)>0 && t instanceof Player p && Effects.front(p,e.getDamager().getVelocity())) {
             e.setDamage(0);return;
         }
-        double factor=s.multiplier(t.getY(),s.stats.windMax()>0?s.horizontal(t.getLocation()):0)*(t.getUniqueId().equals(s.halfShield)?.5:1);
+        double factor=s.multiplier(t.getY(),s.stats.windMax()>0?s.horizontal(t.getLocation()):0)*(s.siege==null?1:s.siege.damage(t.getUniqueId()));
         if(s.lv(HEAVY)>0 && plugin.debug.contains(s.owner) && s.player()!=null)
             s.player().sendMessage(String.format(Locale.US,"Heavy Impact • %.1f blocks down • +%.1f%%",
                 Math.max(0,s.peakY-t.getY()),100*Ballistics.heavy(s.lv(HEAVY),s.peakY-t.getY())));
@@ -186,7 +209,7 @@ final class Combat implements Listener {
         if(direct!=null) {
             if(!s.hits.add(t.getUniqueId()))return;
             if(s.lv(PIERCE)>0 && ++s.passes<=Ballistics.pierces(s.lv(PIERCE)))
-                s.retained*=Ballistics.retain(Ballistics.keep(s.lv(PIERCE)),s.power());
+                s.retained*=s.retention(PIERCE,Ballistics.retain(Ballistics.keep(s.lv(PIERCE)),s.power()));
         }
         if(e.getFinalDamage()<=0)return;
         xp.hit(e,p,t,s.stats.slots);
@@ -201,7 +224,7 @@ final class Combat implements Listener {
             if(s.quiet() && t instanceof Mob mob && !Experience.boss(t)) {
                 double range=mob.getAttribute(org.bukkit.attribute.Attribute.FOLLOW_RANGE)==null?16:
                     mob.getAttribute(org.bukkit.attribute.Attribute.FOLLOW_RANGE).getValue();
-                if(t.getWorld()==p.getWorld() && t.getLocation().distance(p.getLocation())>range*(.95-.15*s.lv(SILENCE))) {
+                if(t.getWorld()==p.getWorld() && t.getLocation().distance(p.getLocation())>range*Math.max(0,1-(.05+.15*s.lv(SILENCE))*s.scale(SILENCE))) {
                     calm.put(mob.getUniqueId(),new Quiet(p.getUniqueId(),Bukkit.getCurrentTick()+60));
                     Bukkit.getScheduler().runTask(plugin,()->{if(p.equals(mob.getTarget()))mob.setTarget(null);});
                 }

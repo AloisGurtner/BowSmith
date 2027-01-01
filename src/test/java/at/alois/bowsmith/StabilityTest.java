@@ -119,4 +119,51 @@ class StabilityTest {
         assertEquals(Material.STONE,inv.getItem(event.getSlot()).getType());
         assertFalse(b.movement.pending.containsKey(p.getUniqueId()));
     }
+
+    @Test void queuedDragCannotFollowAnotherBow(){
+        inv.setItem(0,new ItemStack(Material.BOW));
+        inv.setItem(9,new ItemStack(Material.BOW));
+        b.openTable(p);
+        var item=b.item("HOUR");
+        p.setItemOnCursor(item);
+        var drag=new InventoryDragEvent(p.getOpenInventory(),null,item,false,Map.of(19,item));
+        b.drag(drag);
+        assertTrue(drag.isCancelled());
+        p.setItemOnCursor(null);
+        b.click(new InventoryClickEvent(p.getOpenInventory(),InventoryType.SlotType.CONTAINER,27,
+            ClickType.LEFT,InventoryAction.PICKUP_ALL));
+        p.setItemOnCursor(item);
+        server.getScheduler().performOneTick();
+        assertNull(b.read(inv.getItem(9)));
+        assertNull(b.read(inv.getItem(0)));
+        assertEquals(item,p.getItemOnCursor());
+    }
+    @Test void tableCannotBeUsedByAnotherViewer(){
+        inv.setItem(0,new ItemStack(Material.BOW));
+        b.openTable(p);
+        var other=server.addPlayer();
+        other.getInventory().setItem(0,new ItemStack(Material.BOW));
+        other.getInventory().setItem(9,b.item("HOUR"));
+        other.openInventory(p.getOpenInventory().getTopInventory());
+        var click=new InventoryClickEvent(other.getOpenInventory(),InventoryType.SlotType.CONTAINER,27,
+            ClickType.SHIFT_LEFT,InventoryAction.MOVE_TO_OTHER_INVENTORY);
+        b.click(click);
+        assertTrue(click.isCancelled());
+        assertNull(b.read(other.getInventory().getItem(0)));
+        assertEquals("HOUR",b.tag(other.getInventory().getItem(9)));
+    }
+    @Test void repeatedInsertRemoveConservesStacks(){
+        var testBow=new ItemStack(Material.BOW);
+        testBow.editMeta(m->m.setUnbreakable(true)); // MockBukkit does not implement resetData for durability.
+        inv.setItem(0,testBow);
+        inv.setItem(9,b.item("RUBY:3").asQuantity(64));
+        b.openTable(p);
+        for(int i=0;i<100;i++){
+            int raw=i%2==0?27:24;
+            b.click(new InventoryClickEvent(p.getOpenInventory(),InventoryType.SlotType.CONTAINER,raw,
+                ClickType.SHIFT_LEFT,InventoryAction.MOVE_TO_OTHER_INVENTORY));
+            assertEquals(i%2==0?63:64,inv.getItem(9).getAmount());
+            assertEquals(i%2==0?1:0,b.read(inv.getItem(0))==null?0:b.read(inv.getItem(0)).count());
+        }
+    }
 }

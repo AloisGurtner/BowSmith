@@ -1,4 +1,4 @@
-# BowSmith 0.13.0
+# BowSmith 0.19.1
 # target = percent chance of at least one find over the listed number of rolls.
 # rolls = estimated eligible chests and vault unlocks in one typical structure.
 # Each chest rolls independently. Actual structure sizes vary.
@@ -30,6 +30,11 @@ treasure:
 
 # /bow admin is operator-only. Template keys follow the treasure section.
 settings:
+  legendary-pairs: false
+  # Percentage overrides use template keys. One hundred is the base strength.
+  strength:
+    spirit-effects: 40
+    stack-push: false
   structure-loot: true
   fishing: true
   geodes: true
@@ -50,6 +55,6 @@ settings:
 # auto uses the checksum of the matching official BowSmith build.
 resource-pack:
   mode: OPTIONAL
-  url: "https://raw.githubusercontent.com/AloisGurtner/BowSmith/ca23bd836e0fdd8b1bb1606b89a669ddd9f02178/downloads/BowSmith-0.13.0-Resources.zip"
+  url: "https://raw.githubusercontent.com/AloisGurtner/BowSmith/702e733dacdf72bd6a306fe8b8a146d63ca9cf20/downloads/BowSmith-0.19.0-Resources.zip"
   sha1: auto
   prompt: "Enable BowSmith textures for bows, crystals and the Fletching Table?"

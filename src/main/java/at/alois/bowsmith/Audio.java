@@ -54,10 +54,12 @@ final class Audio {
         "ui.toast.challenge_complete");
     static Set<String> muted=Set.of();
     static int localVolume=100,worldVolume=100;
-    static void adminClick(Player p){
+    private static void uiClick(Player p,float volume,float pitch){
         if(localVolume>0 && !muted.contains("ui.button.click"))
-            p.playSound(p.getLocation(),"ui.button.click",SoundCategory.UI,.25f*localVolume/100f,1f);
+            p.playSound(p.getLocation(),"ui.button.click",SoundCategory.UI,volume*localVolume/100f,pitch);
     }
+    static void guideClick(Player p){uiClick(p,.15f,1f);}
+    static void adminClick(Player p){uiClick(p,.25f,1f);}
     static float gain(double volume){return (float)(volume*1.5);}
     static void local(Player p,String sound,double volume,double pitch){
         if(localVolume>0 && !muted.contains(sound))p.playSound(p.getLocation(),sound,SoundCategory.PLAYERS,gain(volume*localVolume/100.),(float)pitch);
@@ -102,16 +104,15 @@ final class Audio {
         if(stats.lv(SONIC)>0 && stats.lv(SILENCE)==0 && extra==0 && remaining<=0)
             local(p,"entity.warden.sonic_charge",.2,1.5);
         if(longReady){
-            if(stats.lv(VOID)>0)local(p,"entity.warden.heartbeat",.7,.85);
+            if(stats.lv(VOID)>0 && extra>=stats.chargeTicks(VOID) && !stats.justReady(SONIC,extra,remaining))local(p,"entity.warden.heartbeat",.7,.85);
             else local(p,"block.respawn_anchor.charge",.4,2);
         }
     }
+    static void seek(Player p,Shot s){
+        if(allow(s,"seek"))uiClick(p,.25f,1.8f);
+    }
     static void release(Player p,Shot s){
         if(s.quiet())return;
-        if(s.corrected){
-            local(p,"item.crossbow.loading_end",.75,1.8);
-            local(p,"block.note_block.pling",.15,2);
-        }
         if(s.sonic)world(s.start,"entity.warden.sonic_boom",.6,.7);
     }
     static void pierce(Shot s,Location at){
@@ -148,7 +149,7 @@ final class Audio {
         }
         heavy(s,at,y);
     }
-    static int weight(double drop){return drop<4?0:drop<10?1:drop<18?2:drop<24?3:4;}
+    static int weight(double drop){return drop<4?0:drop<8?1:drop<12?2:drop<16?3:4;}
     static void heavy(Shot s,Location at,double y){
         if(s.lv(HEAVY)==0)return;
         int tier=weight(s.peakY-y);

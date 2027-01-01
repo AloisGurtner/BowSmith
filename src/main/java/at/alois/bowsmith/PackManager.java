@@ -54,11 +54,12 @@ final class PackManager implements Listener {
         }catch(Exception ex){plugin.getLogger().warning("Could not add resource-pack section. Check config.yml.");}
     }
     static boolean fillUrl(YamlConfiguration config,String url){
-        // Only move the two stock URLs when the server uses the bundled checksum.
+        // Only move stock URLs when the server uses the bundled checksum.
         String old=config.getString("resource-pack.url","").trim();
         String root="https://raw.githubusercontent.com/AloisGurtner/BowSmith/";
         String path="/downloads/BowSmith-0.9.1-Resources.zip";
-        if(!url.isBlank() && !url.equals(old) && (old.equals(root+"v0.9.1"+path) || old.equals(root+"main"+path))
+        if(!url.isBlank() && !url.equals(old) && (old.equals(root+"v0.9.1"+path) || old.equals(root+"main"+path) || old.equals(root+"ca23bd836e0fdd8b1bb1606b89a669ddd9f02178/downloads/BowSmith-0.13.0-Resources.zip")
+                || old.equals(root+"a0883390ad83a2a0f7b02d90f63ec374540c88a9/downloads/BowSmith-0.17.0-Resources.zip"))
                 && "auto".equalsIgnoreCase(config.getString("resource-pack.sha1","auto").trim())){
             config.set("resource-pack.url",url);
             return true;
@@ -86,7 +87,8 @@ final class PackManager implements Listener {
             if(uri.getHost()==null || uri.getRawUserInfo()!=null || uri.getFragment()!=null ||
                !Set.of("http","https").contains(uri.getScheme().toLowerCase(Locale.ROOT)))throw new IllegalArgumentException();
             String hash=c.getString("resource-pack.sha1","auto").trim().toLowerCase(Locale.ROOT);
-            if(hash.equals("auto"))hash=bundled;
+            if(hash.equals("auto"))hash=url.equals("https://raw.githubusercontent.com/AloisGurtner/BowSmith/a0883390ad83a2a0f7b02d90f63ec374540c88a9/downloads/BowSmith-0.17.0-Resources.zip")
+                ?"30ccf8dbab8cef45f1d4f9003465218d1e0f3672":bundled;
             if(!hash.matches("[a-f0-9]{40}"))throw new IllegalArgumentException();
             request=ResourcePackRequest.resourcePackRequest()
                 .packs(ResourcePackInfo.resourcePackInfo(ID,uri,hash))

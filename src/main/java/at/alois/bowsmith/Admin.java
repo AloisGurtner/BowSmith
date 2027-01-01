@@ -33,9 +33,12 @@ final class Admin implements Listener {
     final EnumSet<Switch> enabled=EnumSet.noneOf(Switch.class);
     final EnumSet<Template> disabled=EnumSet.noneOf(Template.class);
     int volume;
+    Tuning tuning=Tuning.DEFAULT;
     Admin(BowSmith b){this.b=b;reload();}
     void reload(){
         var c=b.getConfig();
+        c.set(Tuning.ROOT+"global",null); // Retired multiplier. Preserve the individual settings.
+        tuning=new Tuning(c);
         enabled.clear();disabled.clear();
         for(var s:Switch.values())if(c.getBoolean(s.path,s.initial))enabled.add(s);
         for(var t:Template.values())if(!c.getBoolean("settings.templates."+t.key(),true))disabled.add(t);
@@ -49,29 +52,29 @@ final class Admin implements Listener {
     boolean allowed(Template t){return !disabled.contains(t);}
     // Operates only on freshly decoded shot data, never on a stored inventory item.
     Sockets active(Sockets s){
-        if(s==null || disabled.isEmpty())return s;
+        if(s==null)return null;
         for(int i=0;i<2;i++)if(disabled.contains(Template.by(s.get(i))))s.clear(i);
+        if(!tuning.pairs && Template.rare(s.get(0)) && Template.rare(s.get(1)))s.clear(1);
         return s.count()==0?null:s;
     }
     boolean protectedTarget(Player from,Player target){
         if(from==null || from.equals(target))return false;
-        if(!on(Switch.PVP))return true;
-        if(on(Switch.TEAM))return false;
+        if(!on(Switch.PVP) || !target.getWorld().getPVP())return true;
         var team=from.getScoreboard().getEntryTeam(from.getName());
-        return team!=null && team.hasEntry(target.getName());
+        return team!=null && team.hasEntry(target.getName()) && (!on(Switch.TEAM) || !team.allowFriendlyFire());
     }
     void open(Player p){
         if(!p.isOp()){p.sendMessage("Only server operators can open this menu.");return;}
         var menu=new Menu(p);
         p.openInventory(menu.inv);
     }
-    enum Page { HOME,TEMPLATES,CATALOGUE,SOUNDS }
+    enum Page { HOME,TEMPLATES,STRENGTH,SOUNDS,CATALOGUE,TOOLS,GEMS }
     final class Menu implements InventoryHolder {
-        final Inventory inv=Bukkit.createInventory(this,54,Details.line("BowSmith • Admin",DARK_GRAY));
+        final Inventory inv=Bukkit.createInventory(this,54,Visuals.panel("BowSmith Admin"));
         final UUID owner;
         final Map<Integer,Runnable> buttons=new HashMap<>();
         Page page=Page.HOME;
-        int level=1,grade=0;
+        int level=1,grade=0,soundPage=0;
         boolean right;
         final Player p;
         public Inventory getInventory(){return inv;}
@@ -88,7 +91,7 @@ final class Admin implements Listener {
             var it=new ItemStack(neutral?BRICK:icon);
             it.editMeta(m->{
                 if(neutral)m.setItemModel(icon.getKey());
-                m.itemName(Details.line(name,WHITE));
+                m.itemName(Details.line(name,name.endsWith(" • ON")?GREEN:name.endsWith(" • OFF")?RED:WHITE));
                 m.lore(List.of(Details.line(hint,GRAY)));
             });
             set(slot,it,action);
@@ -98,37 +101,95 @@ final class Admin implements Listener {
             if(key.startsWith("resource-pack."))b.packs.refresh();
         }
         void give(ItemStack it){
-            if(p.getInventory().firstEmpty()<0){p.sendMessage("Free one inventory slot.");return;}
+            if(p.getInventory().firstEmpty()<0){p.sendActionBar(Details.line("Inventory full",GRAY));return;}
             p.getInventory().addItem(it.clone());
+        }
+        void strength(){
+            var cfg=tuning;
+            int slot=9;
+            for(var t:Template.values()){
+                var it=b.item(t.id());
+                int value=cfg.percent(t);
+                it.editMeta(m->{
+                    m.itemName(Details.line(t.name+" • "+value+"%",value==100?WHITE:AQUA));
+                    m.lore(List.of(Details.line(Tuning.label(t),GRAY),Details.line("Left +25%   Right −25%",YELLOW)));
+                });
+                set(slot++,it,()->change(Tuning.ROOT+t.key(),Math.clamp(tuning.percent(t)+(right?-25:25),25,300)));
+            }
+            button(47,NETHER_STAR,"Max All • 300%","Set all template strengths to 300%",()->{
+                for(var t:Template.values())b.getConfig().set(Tuning.ROOT+t.key(),300);
+                b.saveConfig();
+                reload();
+            });
+            button(51,DRAGON_EGG,"Legendary pairs • "+(cfg.pairs?"ON":"OFF"),
+                "Off pauses the second legendary slot",()->change("settings.legendary-pairs",!tuning.pairs));
+            button(49,BOOK,"Effect Strength","25–300% • Tooltips show base values",()->{});
+            button(37,SOUL_LANTERN,"Spirit effects • "+cfg.spirits+"%","Left +10%   Right −10%   Default 40%",
+                ()->change(Tuning.ROOT+"spirit-effects",Math.clamp(tuning.spirits+(right?-10:10),10,100)));
+            button(39,cfg.stacked?TNT:FEATHER,"Volley push • "+(cfg.stacked?"Stacking":"Capped"),
+                "Gust, Hook and Tidal Wave",()->change(Tuning.ROOT+"stack-push",!tuning.stacked));
+            button(41,BLAZE_POWDER,"Full volley","100% spirit effects + stacking push",()->{
+                b.getConfig().set(Tuning.ROOT+"spirit-effects",100);
+                change(Tuning.ROOT+"stack-push",true);
+            });
+            button(43,CAULDRON,"Reset strength","Right-click to reset strength and volleys",()->{
+                if(!right)return;
+                for(var t:Template.values())b.getConfig().set(Tuning.ROOT+t.key(),100);
+                b.getConfig().set(Tuning.ROOT+"spirit-effects",40);
+                change(Tuning.ROOT+"stack-push",false);
+            });
+        }
+        void tab(Page target,Material material,String label,String hint){
+            int slot=target.ordinal()+1;
+            button(slot,material,label,hint,()->page=target);
+            var icon=inv.getItem(slot);
+            Visuals.highlight(icon,page==target);
+            inv.setItem(slot,icon);
         }
         void draw(){
             inv.clear();buttons.clear();
+            tab(Page.HOME,COMPARATOR,"Settings","Server options");
+            tab(Page.TEMPLATES,NETHERITE_UPGRADE_SMITHING_TEMPLATE,"Effects","Enable or disable templates");
+            tab(Page.STRENGTH,BLAZE_POWDER,"Effect Strength","Tune effects and spirit volleys");
+            tab(Page.SOUNDS,MUSIC_DISC_CAT,"Sounds","Toggle or preview sounds");
+            tab(Page.CATALOGUE,BOOK,"Templates","Get a template at any level");
+            tab(Page.TOOLS,ENDER_CHEST,"Tools","Get a bow or Geode Finder");
+            tab(Page.GEMS,AMETHYST_SHARD,"Gems","Get gems at any grade");
             if(page!=Page.HOME)button(45,ARROW,"Back","Server settings",()->page=Page.HOME);
+            if(page==Page.STRENGTH){strength();return;}
             if(page==Page.CATALOGUE){
-                int i=0;
+                int i=9;
                 for(var t:Template.values()){
                     var it=b.templateItem(t.id(),Template.threshold(level),0);
                     set(i++,it,()->{if(right)level=level%5+1;else give(it);});
                 }
-                i=27;
+                button(49,EXPERIENCE_BOTTLE,"Level "+Template.ROMAN[level],
+                    "Click to cycle. Left-click a template to take it.",()->level=level%5+1);
+                return;
+            }
+            if(page==Page.GEMS){
+                int i=18;
                 for(var g:Gem.values()){
                     var it=b.item(g.id(grade));
                     set(i++,it,()->give(it));
                 }
-                set(36,b.item("WHITE"),()->give(b.item("WHITE")));
-                set(37,b.finder.item(),()->give(b.finder.item()));
-                set(38,new ItemStack(BOW),()->give(new ItemStack(BOW)));
-                button(51,DIAMOND,"Grade • "+Gem.QUALITY[grade],"Click to cycle gem grades",()->grade=(grade+1)%4);
-                button(49,EXPERIENCE_BOTTLE,"Level "+Template.ROMAN[level],
-                    "Click to cycle levels. Right-click a template to cycle too.",()->level=level%5+1);
-                button(53,BOOK,"Catalogue","Left-click an item to receive one.",()->{});
+                set(26,b.item("WHITE"),()->give(b.item("WHITE")));
+                button(49,DIAMOND,"Grade • "+Gem.QUALITY[grade],"Click to cycle gem grades",()->grade=(grade+1)%4);
+                return;
+            }
+            if(page==Page.TOOLS){
+                set(21,new ItemStack(BOW),()->give(new ItemStack(BOW)));
+                set(23,b.finder.item(),()->give(b.finder.item()));
                 return;
             }
             if(page==Page.SOUNDS){
-                int i=0;
-                for(String sound:Audio.cues){
+                int start=soundPage*36;
+                if(start>0)button(47,ARROW,"Previous","Previous sounds",()->soundPage--);
+                if(start+36<Audio.cues.size())button(51,ARROW,"Next","More sounds",()->soundPage++);
+                for(int i=start;i<Math.min(start+36,Audio.cues.size());i++){
+                    String sound=Audio.cues.get(i);
                     boolean muted=Audio.muted.contains(sound);
-                    button(i++,muted?GRAY_DYE:NOTE_BLOCK,sound, (muted?"Muted":"On")+" · Click to toggle · Right-click to preview",()->{
+                    button(9+i-start,muted?GRAY_DYE:NOTE_BLOCK,sound, (muted?"Muted":"On")+" · Click to toggle · Right-click to preview",()->{
                         if(right){p.playSound(p.getLocation(),sound,SoundCategory.PLAYERS,.55f,1f);return;}
                         var list=new TreeSet<>(Audio.muted);
                         if(!list.add(sound))list.remove(sound);
@@ -138,7 +199,7 @@ final class Admin implements Listener {
                 return;
             }
             if(page==Page.TEMPLATES){
-                int i=0;
+                int i=9;
                 for(var t:Template.values()){
                     var it=b.item(t.id());
                     boolean live=allowed(t);
@@ -148,14 +209,12 @@ final class Admin implements Listener {
                 }
                 return;
             }
-            button(2,NETHERITE_UPGRADE_SMITHING_TEMPLATE,"Templates","Toggle individual effects",()->page=Page.TEMPLATES);
-            button(6,ENDER_CHEST,"Creative Catalogue","Get templates, gems and tools",()->page=Page.CATALOGUE);
             int k=0;
             for(var s:Switch.values()){
                 int pos=11+(k/5)*9+k%5;k++;
                 button(pos,s.icon,s.label+" • "+(on(s)?"ON":"OFF"),s.hint,()->change(s.path,!on(s)));
             }
-            button(4,MUSIC_DISC_CAT,"Sound library","Preview and mute individual cues",()->page=Page.SOUNDS);
+
             button(37,BELL,"Sound level • "+volume+"%","Cycle in steps of 25%",()->change("settings.volume",volume>=100?0:Math.min(100,volume+25)));
             String mode=b.getConfig().getString("resource-pack.mode","OPTIONAL").toUpperCase(Locale.ROOT);
             button(40,PAINTING,"Resource pack • "+mode,"Next join · Right-click to change",()->{
@@ -181,8 +240,8 @@ final class Admin implements Listener {
         if(task==null)return;
         m.right=e.getClick()==ClickType.RIGHT;
         // Preview the selected sound alone. Ignore the read-only information button.
-        if(!(m.page==Page.SOUNDS && m.right && e.getRawSlot()!=45)
-                && !(m.page==Page.CATALOGUE && e.getRawSlot()==53)
+        if(!(m.page==Page.SOUNDS && m.right && e.getRawSlot()>=9 && e.getRawSlot()<45)
+                && !(m.page==Page.STRENGTH && e.getRawSlot()==49)
                 && !(m.page==Page.HOME && e.getRawSlot()==40 && !m.right))
             Audio.adminClick(p);
         task.run();m.draw();

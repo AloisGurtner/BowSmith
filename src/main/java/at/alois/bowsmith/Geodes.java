@@ -258,13 +258,24 @@ final class Geodes implements Listener {
         double dx=gap(x,cx),dz=gap(z,cz);
         return dx*dx+dz*dz;
     }
+    // Search concentric chunk rings. A nearby match tightens the distance bound early.
+    static int ringX(int r,int i){
+        if(r==0)return 0;
+        if(i<2*r)return i-r;
+        if(i<4*r)return r;
+        return i<6*r?5*r-i:-r;
+    }
+    static int ringZ(int r,int i){return r==0?0:ringX(r,(i+6*r)%(8*r));}
     Block nearestWhite(Location start) {return nearest(start,24,true);}
     Block nearest(Location start,int radius,boolean whiteOnly) {
         World w=start.getWorld();
         Block nearest=null;
         double limit=(double)radius*radius;
-        for(int x=(start.getBlockX()-radius)>>4;x<=(start.getBlockX()+radius)>>4;x++)
-            for(int z=(start.getBlockZ()-radius)>>4;z<=(start.getBlockZ()+radius)>>4;z++) {
+        int cx=start.getBlockX()>>4,cz=start.getBlockZ()>>4;
+        for(int r=0;r<=(radius+15)/16;r++){
+            if(r>0 && 256.0*(r-1)*(r-1)>limit)break;
+            for(int i=0;i<Math.max(1,8*r);i++){
+                int x=cx+ringX(r,i),z=cz+ringZ(r,i);
                 if(minimumSquared(start.getX(),start.getZ(),x,z)>limit || !w.isChunkLoaded(x,z)) continue;
                 Chunk c=w.getChunkAt(x,z);
                 var tags=c.getPersistentDataContainer();
@@ -278,6 +289,11 @@ final class Geodes implements Listener {
                     double dx=x*16.0+pos.x+.5-start.getX(), dz=z*16.0+pos.z+.5-start.getZ();
                     double dy=pos.y+.5-start.getY(),d=dx*dx+dy*dy+dz*dz;
                     if(d>limit)continue;
+                    // Preserve the old ascending X/Z traversal's tie preference.
+                    if(d==limit && nearest!=null){
+                        int bx=nearest.getX()>>4,bz=nearest.getZ()>>4;
+                        if(x<bx || (x==bx && z<bz))continue;
+                    }
                     Block b=c.getBlock(pos.x,pos.y,pos.z);
                     if(id.equals(node(b))) {
                         nearest=b;
@@ -285,6 +301,7 @@ final class Geodes implements Listener {
                     }
                 }
             }
+        }
         return nearest;
     }
     Material glass(String id) {

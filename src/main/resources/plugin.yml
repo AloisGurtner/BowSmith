@@ -1,11 +1,11 @@
 name: BowSmith
-version: 0.13.0
+version: 0.19.1
 main: at.alois.bowsmith.BowSmith
 api-version: '26.1'
 commands:
   bowsmith:
     description: BowSmith resource pack and operator tools
-    usage: /bowsmith admin | pack | kit | survival | rules | templates | template <name> [1-5] | spirits | max | all | raw | cut | polished | pristine | finder | white | inspect | debug | reload
+    usage: /bow help
     aliases: [bow]
 permissions:
   bowsmith.debug:

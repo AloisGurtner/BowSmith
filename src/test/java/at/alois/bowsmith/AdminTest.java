@@ -38,9 +38,9 @@ class AdminTest {
         assertTrue(p.performCommand("bow admin"));
         assertInstanceOf(Admin.Menu.class,p.getOpenInventory().getTopInventory().getHolder());
         left(6);
-        click(0,ClickType.SHIFT_LEFT);
-        click(0,ClickType.DOUBLE_CLICK);
-        p.setOp(false);left(0);
+        click(21,ClickType.SHIFT_LEFT);
+        click(21,ClickType.DOUBLE_CLICK);
+        p.setOp(false);left(21);
         assertTrue(p.getInventory().isEmpty());
     }
     @Test void privateMenuClickAndDisplayFlags(){
@@ -57,7 +57,7 @@ class AdminTest {
         assertEquals(1f,p.getHeardSounds().getLast().getPitch());
         assertEquals(.25f,p.getHeardSounds().getLast().getVolume());
         assertTrue(other.getHeardSounds().isEmpty());
-        left(38);
+        left(21);
         assertFalse(p.getInventory().getItem(0).hasItemFlag(ItemFlag.HIDE_ATTRIBUTES));
     }
     @Test void technicalIconsHaveNoNativeTooltip(){
@@ -72,11 +72,11 @@ class AdminTest {
             });
     }
     @Test void catalogue(){
-        b.admin.open(p);left(6);
-        for(int i=0;i<4;i++)click(0,ClickType.RIGHT);
-        for(int i=0;i<3;i++)left(51);
+        b.admin.open(p);left(5);
+        for(int i=0;i<4;i++)click(9,ClickType.RIGHT);
+        left(7);for(int i=0;i<3;i++)left(49);
         assertTrue(p.getInventory().isEmpty());
-        left(0);left(27);left(36);left(37);
+        left(5);left(9);left(7);left(18);left(26);left(6);left(23);
         var inv=p.getInventory();
         assertEquals(8000,b.xp(inv.getItem(0)));
         assertEquals("RUBY:3",b.tag(inv.getItem(1)));
@@ -88,18 +88,18 @@ class AdminTest {
         var data=s.encode();
         b.admin.open(p);left(14);
         assertTrue(b.admin.on(Admin.Switch.SKELETONS));
-        left(2);left(0);
+        left(2);left(9);
         b.reloadConfig();b.admin.reload();
         assertTrue(b.admin.on(Admin.Switch.SKELETONS));
         assertFalse(b.admin.allowed(Template.TIDAL));
         assertEquals(",HOUR,,",b.admin.active(BowSmith.decode(data)).encode());
-        left(0);
+        left(9);
         assertEquals(data,b.admin.active(BowSmith.decode(data)).encode());
     }
     @Test void audioSettings(){
-        b.admin.open(p);left(4);left(0);
+        b.admin.open(p);left(4);left(9);
         assertTrue(Audio.muted.contains(Audio.cues.getFirst()));
-        left(0);assertTrue(Audio.muted.isEmpty());
+        left(9);assertTrue(Audio.muted.isEmpty());
         left(45);left(37);assertEquals(0,Audio.localVolume);assertEquals(0,Audio.worldVolume);
     }
     @Test void exactDistribution(){
@@ -179,5 +179,59 @@ class AdminTest {
         assertTrue(b.treasure.roll(Template.TIDAL));
         b.admin.enabled.remove(Admin.Switch.LOOT);
         assertFalse(b.treasure.roll(Template.TIDAL));
+    }
+
+    @Test void worldAndTeamPolicyOnDirectHits(){
+        var victim=server.addPlayer();
+        var w=p.getWorld();
+        w.setPVP(false);
+        assertTrue(b.admin.protectedTarget(p,victim));
+        w.setPVP(true);
+        assertFalse(b.admin.protectedTarget(p,victim));
+        b.admin.enabled.remove(Admin.Switch.PVP);
+        assertTrue(b.admin.protectedTarget(p,victim));
+        b.admin.enabled.add(Admin.Switch.PVP);
+        var team=p.getScoreboard().registerNewTeam("archers");
+        team.addEntry(p.getName());
+        team.addEntry(victim.getName());
+        team.setAllowFriendlyFire(false);
+        assertTrue(b.admin.protectedTarget(p,victim));
+        team.setAllowFriendlyFire(true);
+        assertFalse(b.admin.protectedTarget(p,victim));
+        b.admin.enabled.remove(Admin.Switch.TEAM);
+        assertTrue(b.admin.protectedTarget(p,victim));
+    }
+    @Test void chargedSonicTakesPriorityOverSiege(){
+        var victim=server.addPlayer();
+        p.getWorld().setPVP(true);
+        var arrow=p.getWorld().spawn(p.getEyeLocation(),Arrow.class);
+        var slots=new Sockets("SONIC,SIEGE,,");
+        slots.attach(0,8000,0);
+        slots.attach(1,8000,0);
+        var shot=new Shot(p,arrow,new Stats(slots),0,true,false);
+        assertNull(shot.siege);
+        b.combat.flight.register(arrow,shot);
+        var source=org.bukkit.damage.DamageSource.builder(org.bukkit.damage.DamageType.ARROW)
+            .withDirectEntity(arrow).withCausingEntity(p).build();
+        var event=new EntityDamageByEntityEvent(arrow,victim,EntityDamageEvent.DamageCause.PROJECTILE,source,6);
+        b.combat.damage(event);
+        assertFalse(event.isCancelled());
+        assertEquals(6*Ballistics.sonic(5),event.getDamage(),1e-8);
+        b.admin.enabled.remove(Admin.Switch.PVP);
+        b.combat.damage(event);
+        assertTrue(event.isCancelled());
+    }
+    @Test void tabAccessAndAudioPages(){
+        b.admin.open(p);
+        var inv=p.getOpenInventory().getTopInventory();
+        for(int i=1;i<=7;i++){
+            left(i);
+            for(int j=1;j<=7;j++)assertEquals(i==j,inv.getItem(j).getItemMeta().getEnchantmentGlintOverride());
+        }
+        left(4);left(51);left(9);
+        assertTrue(Audio.muted.contains(Audio.cues.get(36)));
+        left(9);left(47);left(9);assertTrue(Audio.muted.contains(Audio.cues.getFirst()));
+        left(9);
+        left(5);p.setOp(false);left(9);assertTrue(p.getInventory().isEmpty());
     }
 }

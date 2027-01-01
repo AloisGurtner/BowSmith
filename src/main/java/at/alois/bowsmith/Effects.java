@@ -18,9 +18,9 @@ final class Effects implements Listener {
     private record Pull(Location center,Shot shot,int end){}
     private final Map<UUID,Debuff> curses=new HashMap<>();
     private final Map<UUID,Chill> cold=new HashMap<>();
-    private final Map<UUID,Integer> levitation=new HashMap<>(),shield=new HashMap<>();
-    private final Map<UUID,UUID> shieldOwner=new HashMap<>();
-    private final List<Pull> pulls=new ArrayList<>();
+    private final Map<UUID,Integer> levitation=new HashMap<>();
+    private final Siege siege=new Siege();
+    private final List<Pull> pulls=new LinkedList<>();
     final Set<UUID> shards=new HashSet<>();
     final Map<UUID,Shot> secondary=new HashMap<>();
     Effects(BowSmith plugin,Combat combat){this.plugin=plugin;this.combat=combat;}
@@ -53,7 +53,7 @@ final class Effects implements Listener {
         UUID id=t.getUniqueId();
         int lv=s.lv(CURSE);
         if(lv>0) {
-            double bonus=(.025+.025*lv)*s.effectPower();
+            double bonus=(.025+.025*lv)*s.effectPower()*s.scale(CURSE);
             var prior=curses.get(id);
             if((prior==null || prior.end<=now()) && Audio.allow(s,"curse"))
                 Audio.world(t.getLocation(),"entity.enderman.scream",.25,2);
@@ -62,9 +62,13 @@ final class Effects implements Listener {
             t.getWorld().spawnParticle(Particle.WITCH,t.getLocation().add(0,1,0),7,.3,.3,.3,.01);
         }
         lv=s.lv(FROST);
-        if(lv>0 && t.getFireTicks()<=0) {
+        if(lv>0) {
             Chill old=cold.get(id);
-            double f=Math.min(100,(old==null?0:old.amount)+Ballistics.frost(lv)*s.force*s.effectPower()*(fragment?.5:1));
+            double f=Math.min(100,(old==null?0:old.amount)+Ballistics.frost(lv)*s.force*s.effectPower()*s.scale(FROST)*(fragment?.5:1));
+            if(old==null || old.frozen==0){
+                int duration=(int)Math.round(Ballistics.chillTicks(lv)*s.force*(fragment?.5:1));
+                if(duration>0)t.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS,duration,0,false,false));
+            }
             boolean frozen=f>=100 && (old==null || old.frozen<=now());
             if(Audio.allow(s,frozen?"freeze":"chill"))
                 Audio.world(t.getLocation(),"entity.player.hurt_freeze",frozen?.6:.4,frozen?.65:1.3);
@@ -73,7 +77,7 @@ final class Effects implements Listener {
         }
         lv=s.lv(LEV);
         if(lv>0 && !Experience.boss(t) && levitation.getOrDefault(id,0)<=now()) {
-            int length=Ballistics.liftTicks(lv,s.effectPower());
+            int length=Math.max(1,(int)Math.round(Ballistics.liftTicks(lv,s.effectPower())*s.scale(LEV)));
             if(t.addPotionEffect(new PotionEffect(PotionEffectType.LEVITATION,length,0)))
                 plugin.audio.levitate(s,t.getLocation());
             levitation.put(id,now()+length+160);
@@ -85,15 +89,12 @@ final class Effects implements Listener {
     }
     void block(Shot s,Player p) {
         int lv=s.lv(SIEGE);
-        if(lv==0 || s.player()==null || !eligible(s.player(),p))return;
-        UUID id=p.getUniqueId();
-        boolean repeat=shield.getOrDefault(id,-1)>=now() && s.owner.equals(shieldOwner.get(id));
-        double factor=Ballistics.siege(lv,repeat);
-        if(factor==0){Audio.shield(s,p,false);shield.put(id,now()+60);shieldOwner.put(id,s.owner);return;}
-        shield.remove(id);shieldOwner.remove(id);
-        if(factor==.5)s.halfShield=id;
+        if(s.siege==null || !eligible(s.player(),p))return;
+        var result=siege.contact(s.siege,s.owner,p.getUniqueId(),lv,now());
+        if(result==Siege.Result.ALREADY_COUNTED)return;
+        if(result==Siege.Result.BLOCK){Audio.shield(s,p,false);return;}
         p.clearActiveItem();
-        p.setCooldown(Material.SHIELD,(int)Math.round(Ballistics.shieldTicks(lv)*s.effectPower()));
+        p.setCooldown(Material.SHIELD,(int)Math.round(Ballistics.shieldTicks(lv)*s.effectPower()*s.scale(SIEGE)));
         Audio.shield(s,p,true);
     }
     static boolean leather(Material type){
@@ -104,14 +105,23 @@ final class Effects implements Listener {
         if(damage<=0)return;
         var gear=target.getEquipment();
         if(gear!=null)for(var item:gear.getArmorContents())if(item!=null && leather(item.getType()))return;
-        if(!shot.owner.equals(target.getUniqueId())) {
-            hurt(shot,target,damage);
-            return;
+        var p=shot.player();
+        if(p==null || p.getWorld()!=target.getWorld() || Tag.ENTITY_TYPES_FREEZE_IMMUNE_ENTITY_TYPES.isTagged(target.getType()))return;
+        boolean self=p.equals(target);
+        if(self){
+            if(p.isDead() || !p.isValid() || p.isInvulnerable()
+                || (p.getGameMode()!=GameMode.SURVIVAL && p.getGameMode()!=GameMode.ADVENTURE))return;
+        }else if(!eligible(p,target))return;
+        var source=org.bukkit.damage.DamageSource.builder(org.bukkit.damage.DamageType.FREEZE)
+            .withDirectEntity(p).withCausingEntity(p).build();
+        if(self){target.damage(damage,source);return;}
+        var id=target.getUniqueId();
+        var previous=secondary.put(id,shot);
+        try{target.damage(damage,source);}
+        finally{
+            if(previous==null)secondary.remove(id);
+            else secondary.put(id,previous);
         }
-        // Only a direct self-hit can build self-frost. Never allow generic area self-damage.
-        if(target instanceof Player p && !p.isDead() && p.isValid() && !p.isInvulnerable()
-                && (p.getGameMode()==GameMode.SURVIVAL || p.getGameMode()==GameMode.ADVENTURE))
-            p.damage(damage);
     }
     void hurt(Shot s,LivingEntity t,double amount) {
         Player p=s.player();
@@ -164,18 +174,18 @@ final class Effects implements Listener {
             if(sh>0 && !self && point.distanceSquared(at.toVector())<=range*range && !t.getUniqueId().equals(direct)
                 && (clear(at,point)||clear(at,box.getCenter())||clear(at,t.getEyeLocation().toVector()))) {
                 shards.add(t.getUniqueId());
-                try { hurt(s,t,s.base*s.multiplier(at.getY())*(.05+.05*sh)*s.power()); }
+                try { hurt(s,t,s.base*s.fragmentMultiplier(at.getY())*(.05+.05*sh)*s.power()*s.scale(SHATTER)); }
                 finally { shards.remove(t.getUniqueId()); }
             }
             if(t.isDead() || Experience.boss(t))continue;
             Vector impulse=new Vector();
             if(tide>0 && !self && distance<=1+.5*tide) {
                 var out=t.getLocation().subtract(at).toVector().setY(0);
-                if(out.lengthSquared()>.001) impulse.add(out.normalize().multiply((.2+.1*tide)*s.effectPower()*s.force));
+                if(out.lengthSquared()>.001) impulse.add(out.normalize().multiply((.2+.1*tide)*s.effectPower()*s.force*s.scale(TIDAL)));
             }
             if(gust>0 && distance<=1+.5*gust && !combat.extras.lifting(s,t)) {
                 launch|=self;
-                impulse.setY(Ballistics.gust(gust,t.getUniqueId().equals(direct))*s.effectPower());
+                impulse.setY(Ballistics.gust(gust,t.getUniqueId().equals(direct))*s.effectPower()*s.scale(GUST));
             }
             if(s.impulses!=null && impulse.lengthSquared()>0){
                 double strength=impulse.length();
@@ -185,12 +195,15 @@ final class Effects implements Listener {
         }
         if(gust>0)Audio.gust(s,at,launch);
     }
+    // Stagger only cosmetic work. Never skip a pull or extend vortex lifetime.
+    static boolean vortexFrame(int count,int tick,int index){
+        return count<=16 || Math.floorMod(tick,count<=48?2:3)==index%(count<=48?2:3);
+    }
     void tick(){
         int n=now();
         if(n%100==0){
             levitation.values().removeIf(x->x<=n);
-            shield.values().removeIf(x->x<n);
-            shieldOwner.keySet().retainAll(shield.keySet());
+            siege.clean(n);
             curses.values().removeIf(c->c.end<=n);
         }
         if(n%8==0) curses.forEach((id,c)->{
@@ -200,7 +213,7 @@ final class Effects implements Listener {
         if(!cold.isEmpty())for(var entry:new ArrayList<>(cold.entrySet())){
             var id=entry.getKey();
             Chill c=entry.getValue();
-            if(!(Bukkit.getEntity(id) instanceof LivingEntity t) || t.isDead() || t.getFireTicks()>0) {
+            if(!(Bukkit.getEntity(id) instanceof LivingEntity t) || t.isDead()) {
                 cold.remove(id);continue;
             }
             if(c.frozen>0 && n>c.frozen) {cold.remove(id);t.setFreezeTicks(0);continue;}
@@ -216,27 +229,33 @@ final class Effects implements Listener {
                 if((c.frozen-n)%20==8) frostDamage(c.shot,t,c.level);
             }
         }
-        pulls.removeIf(x->{
+        int active=pulls.size();
+        var itPull=pulls.iterator();
+        for(int index=0;itPull.hasNext();index++){
+            var x=itPull.next();
             var at=x.center;
+            if(!at.isWorldLoaded()){itPull.remove();continue;}
             World w=at.getWorld();
-            if(!w.isChunkLoaded(at.getBlockX()>>4,at.getBlockZ()>>4))return true;
+            if(!w.isChunkLoaded(at.getBlockX()>>4,at.getBlockZ()>>4)){itPull.remove();continue;}
             if(n>=x.end){
                 if(Audio.allow(x.shot,"collapse"))Audio.world(at,"block.beacon.deactivate",.49,2);
-                w.spawnParticle(Particle.REVERSE_PORTAL,at,35,.3,.3,.3,.05);return true;}
-            w.spawnParticle(Particle.SQUID_INK,at,2,.07,.07,.07,0);
-            for(int i=0;i<3;i++) {
-                double a=n*.35+i*2.0944;
-                w.spawnParticle(Particle.REVERSE_PORTAL,at.clone().add(Math.cos(a),Math.sin(a*.5)*.4,Math.sin(a)),3,0,0,0,0);
+                w.spawnParticle(Particle.REVERSE_PORTAL,at,35,.3,.3,.3,.05);itPull.remove();continue;}
+            if(vortexFrame(active,n,index)){
+                w.spawnParticle(Particle.SQUID_INK,at,2,.07,.07,.07,0);
+                for(int i=0;i<3;i++) {
+                    double a=n*.35+i*2.0944;
+                    w.spawnParticle(Particle.REVERSE_PORTAL,at.clone().add(Math.cos(a),Math.sin(a*.5)*.4,Math.sin(a)),3,0,0,0,0);
+                }
             }
             var p=x.shot.player();
+            if(p==null || p.getWorld()!=w)continue;
             double radius=2.5+x.shot.lv(VOID)*.5;
             for(var t:w.getNearbyLivingEntities(at,radius)) {
                 if(!eligible(p,t)||Experience.boss(t))continue;
                 var dir=at.clone().subtract(t.getLocation()).toVector();
                 if(dir.lengthSquared()>.16 && dir.lengthSquared()<=radius*radius)
-                    t.setVelocity(t.getVelocity().multiply(.88).add(dir.normalize().multiply((t instanceof Player?.04:.085)*x.shot.power())));
+                    t.setVelocity(t.getVelocity().multiply(.88).add(dir.normalize().multiply((t instanceof Player?.04:.085)*x.shot.power()*x.shot.scale(VOID))));
             }
-            return false;
-        });
+        }
     }
 }

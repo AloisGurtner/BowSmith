@@ -171,3 +171,13 @@ for(const name of ['blood','storm','pulse','zephyr','feather','fracture','wind',
  }
 }
 console.log('Verified crown, wall contact and both skin layers of all nine wall variants.');
+
+assert.equal(read(path+'lang/en_us.json')['menu.bowsmith.panel'],'%s%s');
+const panel=read(path+'font/table.json').providers[2];
+assert.equal(panel.chars[0],'\ue002');
+assert.equal(6+7-panel.ascent,3);
+assert.equal(space.advances['\ue000']+171+space.advances['\ue003'],0);
+png('font/panel',170,123);
+const marks=read(path+'font/marks.json').providers[0];
+assert.equal(marks.chars[0],'◎➶⌛✧❄❤↔◷☠');
+png('font/marks',marks.chars[0].length*8,8);

@@ -19,7 +19,7 @@ final class Finder implements Listener {
     static final int RANGE=128, USES=128, TICKS=60;
     private final Set<UUID> pending=new HashSet<>();
     private boolean warned;
-    private static final String[] ARROWS={"↑","↗","→","↘","↓","↙","←","↖"};
+    private static final String[] ARROWS={"↑","↑→","→","↓→","↓","↓←","←","↑←"};
     private final BowSmith plugin;
     private final NamespacedKey key,remaining;
     private final Set<UUID> cooling=new HashSet<>();
@@ -48,8 +48,9 @@ final class Finder implements Listener {
             m.setItemModel(null);
             m.setEnchantmentGlintOverride(true);
             Visuals.model(m,"geode_finder");
-            m.getPersistentDataContainer().set(key,PersistentDataType.BYTE,(byte)1);
+            m.getPersistentDataContainer().set(key,PersistentDataType.BYTE,(byte)3);
         });
+        Details.hideWear(stack);
     }
     int scans(Damageable meta){
         return meta.getPersistentDataContainer().getOrDefault(remaining,PersistentDataType.INTEGER,USES);
@@ -57,16 +58,20 @@ final class Finder implements Listener {
     void charges(Damageable meta,int left){
         meta.getPersistentDataContainer().set(remaining,PersistentDataType.INTEGER,left);
         meta.setDamage(USES-left);
-        meta.lore(List.of(text("Right-click to sense nearby crystals.",GRAY).decoration(ITALIC,false),
-            text("Overworld • 128 blocks • 3s cooldown",DARK_AQUA).decoration(ITALIC,false),
-            text("Scans: "+left+"/"+USES,left<=12?RED:AQUA).decoration(ITALIC,false)));
+        meta.lore(List.of(Details.line("Right-click to locate nearby crystals.",GRAY),Details.line("",GRAY),
+            Details.attribute("◎ 128 Blocks · 3s Cooldown",AQUA),
+            text("Durability: "+left+" / "+USES,left<=12?RED:GRAY).decoration(ITALIC,false)));
     }
     boolean isFinder(ItemStack stack){
         return stack!=null && (stack.getType()==Material.CLOCK || stack.getType()==Material.RECOVERY_COMPASS) && stack.hasItemMeta()
             && stack.getItemMeta().getPersistentDataContainer().has(key,PersistentDataType.BYTE);
     }
+    private boolean current(ItemStack item){
+        return item.getType()==Material.CLOCK && item.getItemMeta().hasUseCooldown()
+            && item.getPersistentDataContainer().getOrDefault(key,PersistentDataType.BYTE,(byte)0)==3;
+    }
     ItemStack migrate(ItemStack legacy){
-        if(!isFinder(legacy) || legacy.getType()==Material.CLOCK || legacy.getAmount()!=1)return null;
+        if(!isFinder(legacy) || legacy.getAmount()!=1 || current(legacy))return null;
         var updated=new ItemStack(Material.CLOCK);
         updated.setItemMeta(legacy.getItemMeta());
         configure(updated);
@@ -90,7 +95,7 @@ final class Finder implements Listener {
         for(int i=0;i<offers.size();i++){
             var old=offers.get(i);
             if(!isFinder(old.getResult()))continue;
-            if(old.getResult().getType()==Material.CLOCK && old.getResult().getItemMeta().hasUseCooldown())return false;
+            if(current(old.getResult()))return false;
             var updated=new MerchantRecipe(item(),old.getUses(),old.getMaxUses(),old.hasExperienceReward(),
                 old.getVillagerExperience(),old.getPriceMultiplier(),old.getDemand(),old.getSpecialPrice(),old.shouldIgnoreDiscounts());
             updated.setIngredients(old.getIngredients());
@@ -139,13 +144,13 @@ final class Finder implements Listener {
         double distance=Math.sqrt(x*x+y*y+z*z);
         if(distance<=5)return "Crystal nearby";
         double angle=Math.toDegrees(Math.atan2(-x,z))-from.getYaw();
-        String arrow=Math.hypot(x,z)<3?"":ARROWS[Math.floorMod(Math.round(angle/45),8)]+"  ";
+        String arrow=Math.hypot(x,z)<3?"":ARROWS[Math.floorMod(Math.round(angle/45),8)]+" ";
         String height=y>5?"Above":y< -5?"Below":"Same level";
-        return arrow+height+"  •  "+(distance<10?"<10":"~"+Math.round(distance/10)*10)+" blocks";
+        return arrow+(distance<10?"<10":"~"+Math.round(distance/10)*10)+" Blocks · "+height;
     }
     @EventHandler(priority=EventPriority.HIGH)
     public void use(PlayerInteractEvent e){
-        if(e.getHand()!=EquipmentSlot.HAND || !isFinder(e.getItem()))return;
+        if(e.getHand()!=EquipmentSlot.HAND || e.useItemInHand()==Event.Result.DENY || !isFinder(e.getItem()))return;
         if(e.getAction()!=Action.RIGHT_CLICK_AIR && e.getAction()!=Action.RIGHT_CLICK_BLOCK)return;
         if(e.getClickedBlock()!=null && (e.getClickedBlock().getType().isInteractable()
             || e.useInteractedBlock()==Event.Result.DENY))return;
@@ -154,17 +159,17 @@ final class Finder implements Listener {
         UUID uuid=p.getUniqueId();
         if(cooling.contains(uuid))return;
         if(p.getWorld().getEnvironment()!=World.Environment.NORMAL){
-            p.sendActionBar(text("Works in the Overworld only",GRAY));
+            p.sendActionBar(text("Overworld only",GRAY));
             return;
         }
         var inv=p.getInventory();
         var held=inv.getItemInMainHand();
         if(!isFinder(held))return;
-        if(held.getType()!=Material.CLOCK || !held.getItemMeta().hasUseCooldown()){
+        if(!current(held)){
             // A legacy stack can hold multiple finders. Never overwrite the extras.
             if(held.getAmount()>1){
                 int free=inv.firstEmpty();
-                if(free<0){p.sendActionBar(text("Free one slot to separate your finders.",GRAY));return;}
+                if(free<0){p.sendActionBar(text("Inventory full",GRAY));return;}
                 inv.setItem(free,held.asQuantity(held.getAmount()-1));
                 held=held.asQuantity(1);
             }
@@ -183,13 +188,14 @@ final class Finder implements Listener {
             }else{
                 charges(meta,scans(meta)-1);
                 held.setItemMeta(meta);
+                Details.hideWear(held);
                 inv.setItemInMainHand(held);
             }
         }
         var from=p.getLocation();
         var core=plugin.geodes.nearest(from,RANGE,false);
         if(core==null){
-            p.sendActionBar(text("No crystal signal",GRAY));
+            p.sendActionBar(text("No crystals nearby",GRAY));
             Audio.local(p,"block.note_block.hat",.3,.7);
             return;
         }

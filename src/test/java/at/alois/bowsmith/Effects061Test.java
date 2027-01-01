@@ -76,7 +76,7 @@ class Effects061Test {
             assertTrue(t.instructions(lv).size()<=1);
         }
         assertTrue(Template.VOID.instructions(5).isEmpty());
-        assertEquals("Up to 4.08° within 96 blocks",Template.SEEK.detail(5));
+        assertEquals("3.5 block range · 26° correction",Template.SEEK.detail(5));
         assertTrue(Template.CURSE.detail(3).contains("10%"));
     }
 }

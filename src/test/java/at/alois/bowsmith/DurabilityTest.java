@@ -28,6 +28,7 @@ class DurabilityTest {
                 Details.refresh(b,sockets);
                 assertEquals("Durability: "+(300-damage)+" / 300",plain.serialize(b.lore().getLast()));
                 assertTrue(b.getData(TOOLTIP_DISPLAY).hiddenComponents().contains(DAMAGE));
+                assertTrue(b.getData(TOOLTIP_DISPLAY).hiddenComponents().contains(MAX_DAMAGE));
                 assertFalse(Details.refresh(b,sockets));
             }
             Details.refresh(b,new Sockets(""));

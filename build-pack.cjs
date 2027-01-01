@@ -22,7 +22,7 @@ function add(base,key,bytes){
     (cases[base]??=[]).push({when:'bowsmith:'+key,model});
 }
 json(root+'/sounds.json',{tidal_wave:{subtitle:'subtitles.entity.generic.splash',sounds:['minecraft:liquid/splash']}});
-json('pack/pack.mcmeta',{pack:{description:'BowSmith 0.13.0  •  Crystals & Templates',min_format:[84,0],max_format:[104,99]}});
+json('pack/pack.mcmeta',{pack:{description:'BowSmith 0.19.0  •  Interface Update',min_format:[84,0],max_format:[104,99]}});
 for(const f of fs.readdirSync('art/templates').filter(f=>f.endsWith('.png')).sort())
     add('netherite_upgrade_smithing_template',f.slice(0,-4),rgba('art/templates/'+f));
 
@@ -154,10 +154,13 @@ add('gray_stained_glass_pane','locked',pattern(['.....0000','....011110','....01
 const glyph=Buffer.alloc(170*71*4);
 for(let y=0;y<71;y++)for(let x=0;x<170;x++)set(glyph,y*170+x,pixel(gui,(y+3)*176+x+3));
 write(root+'/textures/font/table.png',glyph,170,71);
-json(root+'/lang/en_us.json',{'menu.bowsmith.table':'%s'});
+require('./art/marks.cjs')({root,write,set,rgbaColor,json});
+require('./art/panel.cjs')({root,write,set,rgbaColor});
+json(root+'/lang/en_us.json',{'menu.bowsmith.table':'%s','menu.bowsmith.panel':'%s%s','tooltip.bowsmith.mark':'%s'});
 json(root+'/font/table.json',{providers:[
-    {type:'space',advances:{'\ue000':-5}},
-    {type:'bitmap',file:'bowsmith:font/table.png',height:71,ascent:10,chars:['\ue001']}
+    {type:'space',advances:{'\ue000':-5,'\ue003':-166}},
+    {type:'bitmap',file:'bowsmith:font/table.png',height:71,ascent:10,chars:['\ue001']},
+    {type:'bitmap',file:'bowsmith:font/panel.png',height:123,ascent:10,chars:['\ue002']}
 ]});
 require('./art/broken.cjs')(add,pattern,rgbaColor);
 for(const [id,list] of Object.entries(cases)){
@@ -166,7 +169,7 @@ for(const [id,list] of Object.entries(cases)){
 }
 require('./art/trims.cjs')({json,write,root,defs});
 fs.mkdirSync('dist',{recursive:true});
-const out='../dist/BowSmith-0.13.0-Resources.zip';
+const out='../dist/BowSmith-0.19.0-Resources.zip';
 fs.rmSync('pack/'+out,{force:true});
 // Stable file order and timestamps keep the hosted ZIP reproducible.
 const entries=run('find',['pack.mcmeta','pack.png','assets','-type','f'],{cwd:'pack',encoding:'utf8'}).trim().split('\n').sort();
@@ -174,4 +177,4 @@ run('touch',['-t','202601010000.00',...entries],{cwd:'pack',env:{...process.env,
 run('zip',['-Xq',out,...entries],{cwd:'pack',env:{...process.env,TZ:'UTC'}});
 const hash=require('node:crypto').createHash('sha1').update(fs.readFileSync('pack/'+out)).digest('hex');
 // The published hash is pinned in src/main/resources/pack.sha1.
-fs.writeFileSync('dist/BowSmith-0.13.0-Resources.sha1',hash+'\n');
+fs.writeFileSync('dist/BowSmith-0.19.0-Resources.sha1',hash+'\n');

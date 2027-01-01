@@ -86,8 +86,7 @@ final class CopyBook implements Listener {
         event.setCancelled(true);
         var plan=VanillaBook.place(plugin,cells,storage,matrix,event.isMakeAll());
         if(plan==null || !plan.ready()){
-            player.sendActionBar(Details.line(plan==null?"Make room for the crafting grid.":
-                "Use ordinary ingredients. Gems and templates are protected.",
+            if(plan==null)player.sendActionBar(Details.line("Inventory full",
                 net.kyori.adventure.text.format.NamedTextColor.YELLOW));
             return;
         }
@@ -112,16 +111,13 @@ final class CopyBook implements Listener {
         var storage=inventory.getStorageContents();
         var matrix=table.getMatrix();
         var plan=plan(type,storage,matrix);
-        if(plan==null){player.sendActionBar(Details.line("Make room for the crafting grid.",net.kyori.adventure.text.format.NamedTextColor.YELLOW));return;}
+        if(plan==null){player.sendActionBar(Details.line("Inventory full",net.kyori.adventure.text.format.NamedTextColor.YELLOW));return;}
         if(plan.ready() || Arrays.stream(matrix).anyMatch(s->!empty(s))){
             for(int i=0;i<storage.length;i++)if(!Objects.equals(storage[i],plan.storage[i]))
                 inventory.setItem(i,plan.storage[i]);
             table.setMatrix(plan.matrix);
             player.updateInventory();
         }
-        if(!plan.ready() && !CopyPreview.send(player,plugin.item(type.id()),Material.valueOf(type.ingredient))){
-            player.sendActionBar(Details.line(type.name+" + "+type.ingredient.toLowerCase(Locale.ROOT).replace('_',' ')+" + 3 diamond blocks + 4 diamonds",
-                net.kyori.adventure.text.format.NamedTextColor.YELLOW));
-        }
+        if(!plan.ready())CopyPreview.send(player,plugin.item(type.id()),Material.valueOf(type.ingredient));
     }
 }

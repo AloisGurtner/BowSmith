@@ -1,22 +1,22 @@
-<img src="docs/BowSmith-Logo.png" align="right" width="112" alt="BowSmith bow with Void Walker, Frostbite and two Blood Gems">
+<img src="pack/pack.png" align="right" width="112" alt="BowSmith bow with Void Walker, Frostbite and two Blood Gems">
 
 # BowSmith
 
-**A Vanilla+ bow progression plugin for Paper** · v0.13.0 beta
+**A Vanilla+ bow progression plugin for Paper** · v0.19.1 beta
 
 Turn a Fletching Table into a bow workshop. Explore structures for templates, mine crystals in amethyst geodes and level up your favorite effects through combat. Players can join with a vanilla Java client.
 
-[Download the plugin](downloads/BowSmith-0.13.0.jar) · [Resource pack](downloads/BowSmith-0.13.0-Resources.zip) · [Player and server guide](docs/Guide.md) · [Release notes](CHANGELOG.md)
+[Download the plugin](downloads/BowSmith-0.19.1.jar) · [Resource pack](downloads/BowSmith-0.19.0-Resources.zip) · [Player and server guide](docs/Guide.md) · [Release notes](CHANGELOG.md)
 
-<img src="docs/Fletching-Table.png" width="510" alt="Fletching Table layout">
+
 
 ## New in this beta
 
-Find Hook while fishing up enchanted books, Signal Fire in Abandoned Camps (26.3+) and Ironclad in villages. Your installed upgrades appear on both bow limbs with the pack enabled. A Geode Finder looks like a glinting clock without it. Operators can use `/bow admin` to configure the server and preview upgrades.
+Version 0.19.1 updates gemstone recipe availability as ingredients move between your inventory and the crafting grid. All 22 templates have compact tooltips. The new Guide and operator menus use seven tabs each. Use the **0.19.0 resource pack** for the updated panels, gem indicators and bow models.
 
 ## Build your bow
 
-- **22 templates** — Combine two different effects, including up to one legendary. Try Shatter with Levitation to launch targets caught by splinters.
+- **22 templates** — Combine two different effects, including up to one legendary by default. Try Shatter with Levitation to launch targets caught by splinters.
 - **Five levels** — Earn XP with hits and kills. Templates keep their progress when moved between bows.
 - **Eight optional gemstones** — Choose a bonus and a trade-off. Upgrade a gem to Pristine to remove its penalty.
 - **Geode Finder** — Trade with a Journeyman Fletcher to locate nearby crystals in loaded terrain.
@@ -27,18 +27,18 @@ Right-click a Fletching Table, select a bow and shift-click an upgrade. Click **
 ## Install on a test server
 
 1. Back up your world and stop the server. Use **Paper with Java 25**. The plugin was compiled against the Paper 26.1.2 API.
-2. Place [BowSmith-0.13.0.jar](https://raw.githubusercontent.com/AloisGurtner/BowSmith/main/downloads/BowSmith-0.13.0.jar) in `plugins/`. Remove older BowSmith JARs and restart.
-3. Enable the [matching resource pack](https://raw.githubusercontent.com/AloisGurtner/BowSmith/ca23bd836e0fdd8b1bb1606b89a669ddd9f02178/downloads/BowSmith-0.13.0-Resources.zip) on your client, or offer it on join as described below.
+2. Place [BowSmith-0.19.1.jar](https://raw.githubusercontent.com/AloisGurtner/BowSmith/main/downloads/BowSmith-0.19.1.jar) in `plugins/`. Remove older BowSmith JARs and restart.
+3. Enable the [matching resource pack](https://raw.githubusercontent.com/AloisGurtner/BowSmith/702e733dacdf72bd6a306fe8b8a146d63ca9cf20/downloads/BowSmith-0.19.0-Resources.zip) on your client, or offer it on join as described below.
 4. Explore newly generated Overworld terrain for crystal cores. Existing unmarked geodes are not retroactively populated.
 
 ### Offer textures on join
 
-New installations offer the current pack automatically. Old stock 0.9.1 links with an automatic checksum migrate on startup. If you have a custom configuration, check these values in `plugins/BowSmith/config.yml` and run `/bow reload` as an operator.
+New installations offer the current pack automatically. Stock 0.9.1, 0.13.0 and 0.17.0 links with an automatic checksum migrate on startup. If you have a custom configuration, check these values in `plugins/BowSmith/config.yml` and run `/bow reload` as an operator.
 
 ```yaml
 resource-pack:
   mode: OPTIONAL
-  url: "https://raw.githubusercontent.com/AloisGurtner/BowSmith/ca23bd836e0fdd8b1bb1606b89a669ddd9f02178/downloads/BowSmith-0.13.0-Resources.zip"
+  url: "https://raw.githubusercontent.com/AloisGurtner/BowSmith/702e733dacdf72bd6a306fe8b8a146d63ca9cf20/downloads/BowSmith-0.19.0-Resources.zip"
   sha1: auto
 ```
 
@@ -46,7 +46,7 @@ Players can retry with `/bow pack`. The client’s server resource pack preferen
 
 ## Beta status
 
-166 automated tests passed for this build. Live testing is still needed for multiplayer combat, client rendering and the pack prompt. [Report an issue](https://github.com/AloisGurtner/BowSmith/issues) with your Paper build, client version and steps to reproduce it.
+218 automated tests passed for this build. Live testing is still needed for multiplayer combat, client rendering and the pack prompt. [Report an issue](https://github.com/AloisGurtner/BowSmith/issues) with your Paper build, client version and steps to reproduce it.
 
 ## Build
 

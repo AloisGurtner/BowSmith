@@ -1,3 +1,5 @@
 {
-  "menu.bowsmith.table": "%s"
+  "menu.bowsmith.table": "%s",
+  "menu.bowsmith.panel": "%s%s",
+  "tooltip.bowsmith.mark": "%s"
 }
