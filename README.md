@@ -54,4 +54,10 @@ With JDK 25 and Maven, run `mvn package`. The generated resource pack assets are
 
 [Detailed reference](docs/Guide.md) · [Download checksums](downloads/SHA256SUMS)
 
+## License
+
+The [BowSmith Source-Available License](LICENSE) allows free server use, private modifications, and delivery of a merged resource pack to your players. You may include official, unmodified releases in free modpacks and server packs with credit, the project link and a copy of the license. Small code excerpts may be reused with credit under section 4.
+
+Credit: [BowSmith by Alois Gurtner](https://github.com/AloisGurtner/BowSmith)
+
 **Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.**

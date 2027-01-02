@@ -1,0 +1,64 @@
+BowSmith Source-Available License 1.0
+
+Copyright 2027 Alois Gurtner, to the extent rights are held.
+Project: https://github.com/AloisGurtner/BowSmith
+
+1. Scope
+
+Alois Gurtner grants you the following non-exclusive, worldwide, royalty-free
+permissions subject to this license. They cover the BowSmith code, plugin,
+documentation and resource pack distributed with this license, including
+the official 0.20.0 plugin and its matching 0.19.0 pack, only to the extent
+that Alois Gurtner controls the relevant rights. Third-party material,
+including Minecraft content, remains subject to its own terms. This license
+does not limit rights granted by applicable law or by the hosting platform's
+terms, including GitHub's fork functionality.
+
+2. Use and development
+
+You may download, inspect, build, run and privately modify BowSmith for your
+own private, public or commercial Minecraft servers. Follow the applicable
+Minecraft EULA and Usage Guidelines. You may submit improvements to the
+official project and share gameplay screenshots, videos and streams.
+Preserve existing copyright, attribution and license notices.
+
+3. Packs
+
+You may distribute the unmodified official plugin and its matching resource
+pack as part of a free modpack or server pack. Include this license and the
+credit in section 5 in the pack documentation. Access to the bundle must
+not require payment.
+
+You may also deliver the resource pack to players for use on your server,
+including as part of a merged resource pack. You may make changes needed
+to integrate it with your server pack. Include the credit in section 5 in
+the pack documentation. This permission does not extend to publishing a
+standalone mirror of the resource pack.
+
+4. Small code excerpts
+
+You may copy, adapt and redistribute small excerpts of BowSmith source code
+within your own projects, including their compiled forms, with the credit
+in section 5 in the source or accompanying documentation. Assess excerpts
+together. They must be minor in scope and may not collectively reproduce
+a substantial part of BowSmith or a complete feature. This permission
+does not cover textures, models, logos or other artwork.
+
+5. Credit
+
+BowSmith by Alois Gurtner - https://github.com/AloisGurtner/BowSmith
+
+6. Reserved rights
+
+Unless expressly permitted above, you need prior written permission to
+sell, reupload or redistribute BowSmith, publish modified versions, or
+reuse BowSmith assets in other projects. Do not present a modified build
+as an official release. All other rights are reserved.
+
+Inactivity does not change this license or grant additional rights.
+The rights holder may offer BowSmith under another license in the future.
+
+7. Disclaimer
+
+BowSmith is provided as is, without warranties to the extent permitted by
+law. Mandatory statutory rights remain unaffected.

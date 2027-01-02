@@ -38,7 +38,7 @@ Quality first. Keep the current feature set through 1.0.
 ## 1.0.0 — Release
 
 - Verify the hosted pack download and prompt on a clean client.
-- Agree on a license before publishing.
+- [x] Adopt the [BowSmith Source-Available License](../LICENSE).
 - Prepare screenshots and release pages for Modrinth and Hangar. Consider SpigotMC.
 
 ## Open in-game checks
@@ -52,6 +52,6 @@ Quality first. Keep the current feature set through 1.0.
 
 ## 0.20.0 release preparation
 
-Hangar listing draft in docs/Release.md. Review the license proposal separately. Capture genuine game screenshots of a bow, table and geode. Check an external pack manager on a live server. Confirm platform eligibility before submission.
+Hangar listing draft in docs/Release.md. Capture genuine game screenshots of a bow, table and geode. Check an external pack manager on a live server. Confirm platform eligibility before submission.
 
 The Hangar workflow is inactive by default. After creating the project, configure HANGAR_SLUG and HANGAR_ENABLED=true as repository variables and HANGAR_TOKEN as a restricted secret. Publish a stable GitHub release tagged vX.Y.Z with BowSmith-X.Y.Z.jar already attached and a changelog. Prereleases are skipped. The listing links the pack separately. Update that link when the pack changes.
