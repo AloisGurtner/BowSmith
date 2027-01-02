@@ -1,4 +1,4 @@
-# BowSmith 0.19.1
+# BowSmith 0.20.0
 # target = percent chance of at least one find over the listed number of rolls.
 # rolls = estimated eligible chests and vault unlocks in one typical structure.
 # Each chest rolls independently. Actual structure sizes vary.
@@ -50,11 +50,12 @@ settings:
   muted: []
   templates: {}
 
-# DISABLED = manual only, OPTIONAL = allow declining, REQUIRED = enforce on join.
+# DISABLED = manual installation, EXTERNAL = managed by another plugin.
+# AUTO = optional on join (legacy OPTIONAL), REQUIRED = enforce on join.
 # Provide a direct HTTP(S) download of the resource ZIP, not the project ZIP.
 # auto uses the checksum of the matching official BowSmith build.
 resource-pack:
-  mode: OPTIONAL
+  mode: AUTO
   url: "https://raw.githubusercontent.com/AloisGurtner/BowSmith/702e733dacdf72bd6a306fe8b8a146d63ca9cf20/downloads/BowSmith-0.19.0-Resources.zip"
   sha1: auto
   prompt: "Enable BowSmith textures for bows, crystals and the Fletching Table?"

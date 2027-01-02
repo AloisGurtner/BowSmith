@@ -1,6 +1,6 @@
-# BowSmith 0.19.1 compatibility
+# BowSmith 0.20.0 compatibility
 
-The beta was compiled on JDK 25 against Paper 26.1.2. All 218 automated tests passed. A standalone 26.1.2 packet serialization check verified recipe availability changes with no recipe notifications. Live client refresh and other Paper versions still need verification. The display adapter falls back to vanilla estimates if incompatible.
+The beta was compiled on JDK 25 against Paper 26.1.2. All 221 automated tests passed. A previous standalone 26.1.2 packet serialization check verified recipe availability changes with no recipe notifications. Live client refresh and other Paper versions still need verification. The display adapter falls back to vanilla estimates if incompatible.
 
 ## Historical 0.16.1 checks
 

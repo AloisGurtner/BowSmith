@@ -161,7 +161,7 @@ public class BowSmith extends JavaPlugin implements Listener {
         if (Sockets.TEMPLATES.contains(id)) return Stats.NAMES.get(id);
         Gem g=Gem.parse(id);
         if(g==null) return "Legacy item • remove to recover";
-        return Gem.QUALITY[Gem.tier(id)]+" "+g.title();
+        return g.title()+" "+Gem.QUALITY[Gem.tier(id)];
     }
 
     ItemStack item(String id) {

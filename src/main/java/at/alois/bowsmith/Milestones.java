@@ -2,6 +2,9 @@ package at.alois.bowsmith;
 
 import com.google.gson.JsonObject;
 import java.util.*;
+import org.bukkit.event.player.PlayerAdvancementDoneEvent;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.*;
 import org.bukkit.entity.*;
 import org.bukkit.event.*;
@@ -108,14 +111,48 @@ final class Milestones implements Listener {
         var a=Bukkit.getAdvancement(g.key);
         return a!=null && p.getAdvancementProgress(a).isDone();
     }
+    // Paper fires the completion event synchronously. Some award paths are silent.
+    private record Completion(UUID player,NamespacedKey key){}
+    private final Set<Completion> pending=new HashSet<>();
+
+    static Component announcement(Goal goal,Component player){
+        var color=goal.xp>0?NamedTextColor.DARK_PURPLE:NamedTextColor.GREEN;
+        var title=Component.text("["+goal.title+"]",color)
+            .hoverEvent(Component.text(goal.title+"\n"+goal.description,color));
+        return Component.translatable("chat.type.advancement."+goal.frame(),player,title);
+    }
+    static boolean visible(Player p){
+        return Boolean.TRUE.equals(p.getWorld().getGameRuleValue(GameRules.SHOW_ADVANCEMENT_MESSAGES));
+    }
+    @EventHandler(priority=EventPriority.LOWEST)
+    public void completion(PlayerAdvancementDoneEvent event){
+        var key=event.getAdvancement().getKey();
+        if(!key.getNamespace().equals("bowsmith"))return;
+        var player=event.getPlayer();
+        pending.remove(new Completion(player.getUniqueId(),key));
+        if(event.message()!=null || !visible(player))return;
+        for(var goal:Goal.values())if(goal.key.equals(key)){
+            event.message(announcement(goal,player.displayName()));
+            break;
+        }
+    }
     void grant(Player p,Goal g){award(p,g,"done");}
     boolean award(Player p,Goal g,String criterion){
         if(!registered.contains(g)||p.getGameMode()!=GameMode.SURVIVAL)return false;
         var a=Bukkit.getAdvancement(g.key);
         if(a==null)return false;
         var progress=p.getAdvancementProgress(a);
-        return a.getCriteria().contains(criterion) && !progress.isDone() && progress.getDateAwarded(criterion)==null &&
-            progress.awardCriteria(criterion) && progress.isDone();
+        if(!a.getCriteria().contains(criterion)||progress.isDone()||progress.getDateAwarded(criterion)!=null)return false;
+        var notice=new Completion(p.getUniqueId(),g.key);
+        if(!pending.add(notice))return false;
+        try{
+            if(!progress.awardCriteria(criterion)||!progress.isDone())return false;
+            if(pending.contains(notice) && visible(p)){
+                var message=announcement(g,p.displayName());
+                for(var viewer:Bukkit.getOnlinePlayers())if(viewer.canSee(p))viewer.sendMessage(message);
+            }
+            return true;
+        }finally{pending.remove(notice);}
     }
 
     void obtained(Player p,String id){

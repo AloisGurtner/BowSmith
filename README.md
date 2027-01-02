@@ -2,17 +2,17 @@
 
 # BowSmith
 
-**A Vanilla+ bow progression plugin for Paper** · v0.19.1 beta
+**A Vanilla+ bow progression plugin for Paper** · v0.20.0 beta
 
 Turn a Fletching Table into a bow workshop. Explore structures for templates, mine crystals in amethyst geodes and level up your favorite effects through combat. Players can join with a vanilla Java client.
 
-[Download the plugin](downloads/BowSmith-0.19.1.jar) · [Resource pack](downloads/BowSmith-0.19.0-Resources.zip) · [Player and server guide](docs/Guide.md) · [Release notes](CHANGELOG.md)
+[Download the plugin](downloads/BowSmith-0.20.0.jar) · [Resource pack](downloads/BowSmith-0.19.0-Resources.zip) · [Player and server guide](docs/Guide.md) · [Release notes](CHANGELOG.md)
 
 
 
 ## New in this beta
 
-Version 0.19.1 updates gemstone recipe availability as ingredients move between your inventory and the crafting grid. All 22 templates have compact tooltips. The new Guide and operator menus use seven tabs each. Use the **0.19.0 resource pack** for the updated panels, gem indicators and bow models.
+Gem names now appear before the grade. BowSmith restores missing advancement messages when the world rule allows them. Servers with a pack manager can select EXTERNAL. Use the **0.19.0 resource pack** for the updated panels, gem indicators and bow models.
 
 ## Build your bow
 
@@ -27,7 +27,7 @@ Right-click a Fletching Table, select a bow and shift-click an upgrade. Click **
 ## Install on a test server
 
 1. Back up your world and stop the server. Use **Paper with Java 25**. The plugin was compiled against the Paper 26.1.2 API.
-2. Place [BowSmith-0.19.1.jar](https://raw.githubusercontent.com/AloisGurtner/BowSmith/main/downloads/BowSmith-0.19.1.jar) in `plugins/`. Remove older BowSmith JARs and restart.
+2. Place [BowSmith-0.20.0.jar](https://raw.githubusercontent.com/AloisGurtner/BowSmith/main/downloads/BowSmith-0.20.0.jar) in `plugins/`. Remove older BowSmith JARs and restart.
 3. Enable the [matching resource pack](https://raw.githubusercontent.com/AloisGurtner/BowSmith/702e733dacdf72bd6a306fe8b8a146d63ca9cf20/downloads/BowSmith-0.19.0-Resources.zip) on your client, or offer it on join as described below.
 4. Explore newly generated Overworld terrain for crystal cores. Existing unmarked geodes are not retroactively populated.
 
@@ -37,16 +37,16 @@ New installations offer the current pack automatically. Stock 0.9.1, 0.13.0 and 
 
 ```yaml
 resource-pack:
-  mode: OPTIONAL
+  mode: AUTO
   url: "https://raw.githubusercontent.com/AloisGurtner/BowSmith/702e733dacdf72bd6a306fe8b8a146d63ca9cf20/downloads/BowSmith-0.19.0-Resources.zip"
   sha1: auto
 ```
 
-Players can retry with `/bow pack`. The client’s server resource pack preference controls the prompt. Use `DISABLED` for manual distribution or `REQUIRED` to enforce the pack. Test the URL in optional mode first. Custom crystal skins require the pack.
+AUTO offers the pack on join. Existing OPTIONAL settings still work. EXTERNAL leaves delivery to your pack manager, which must include BowSmith's files. In AUTO or REQUIRED mode players can retry with `/bow pack`. The client’s server resource pack preference controls the prompt. Use `DISABLED` for manual distribution or `REQUIRED` to enforce the pack. Test the URL in optional mode first. Custom crystal skins require the pack.
 
 ## Beta status
 
-218 automated tests passed for this build. Live testing is still needed for multiplayer combat, client rendering and the pack prompt. [Report an issue](https://github.com/AloisGurtner/BowSmith/issues) with your Paper build, client version and steps to reproduce it.
+221 automated tests passed for this build. Live testing is still needed for multiplayer combat, client rendering and the pack prompt. [Report an issue](https://github.com/AloisGurtner/BowSmith/issues) with your Paper build, client version and steps to reproduce it.
 
 ## Build
 

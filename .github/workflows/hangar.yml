@@ -1,0 +1,34 @@
+name: Publish stable BowSmith releases to Hangar
+on:
+  release:
+    types: [published]
+permissions:
+  contents: read
+jobs:
+  publish:
+    if: ${{ vars.HANGAR_ENABLED == 'true' && !github.event.release.prerelease }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fetch and verify the exact GitHub release JAR
+        id: artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          set -eu
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          v="${TAG#v}"
+          jar="BowSmith-$v.jar"
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern "$jar"
+          unzip -tq "$jar"
+          unzip -p "$jar" plugin.yml | grep -Fx "version: $v"
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+      - uses: milkdrinkers/Hangar-Publish@4f193ca77db89ad49f293024f58ee172e01b3099
+        with:
+          api_token: ${{ secrets.HANGAR_TOKEN }}
+          slug: ${{ vars.HANGAR_SLUG }}
+          version: ${{ steps.artifact.outputs.version }}
+          channel: Release
+          description: ${{ github.event.release.body }}
+          files: '[{"path":"BowSmith-*.jar","platforms":["PAPER"]}]'
+          platform_dependencies: '{"PAPER":["26.1.2"]}'

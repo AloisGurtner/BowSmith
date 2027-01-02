@@ -49,3 +49,9 @@ Quality first. Keep the current feature set through 1.0.
 - [ ] Admin menu, guide and sound levels
 - [ ] Upgraded skeletons and vanilla bow drops
 - [ ] Multiplayer combinations, especially Siege, Sonic and Soul Reaper
+
+## 0.20.0 release preparation
+
+Hangar listing draft in docs/Release.md. Review the license proposal separately. Capture genuine game screenshots of a bow, table and geode. Check an external pack manager on a live server. Confirm platform eligibility before submission.
+
+The Hangar workflow is inactive by default. After creating the project, configure HANGAR_SLUG and HANGAR_ENABLED=true as repository variables and HANGAR_TOKEN as a restricted secret. Publish a stable GitHub release tagged vX.Y.Z with BowSmith-X.Y.Z.jar already attached and a changelog. Prereleases are skipped. The listing links the pack separately. Update that link when the pack changes.

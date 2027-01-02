@@ -216,9 +216,9 @@ final class Admin implements Listener {
             }
 
             button(37,BELL,"Sound level • "+volume+"%","Cycle in steps of 25%",()->change("settings.volume",volume>=100?0:Math.min(100,volume+25)));
-            String mode=b.getConfig().getString("resource-pack.mode","OPTIONAL").toUpperCase(Locale.ROOT);
-            button(40,PAINTING,"Resource pack • "+mode,"Next join · Right-click to change",()->{
-                if(right)change("resource-pack.mode",switch(mode){case "DISABLED"->"OPTIONAL";case "OPTIONAL"->"REQUIRED";default->"DISABLED";});
+            var mode=b.packs.mode;
+            button(40,PAINTING,"Resource pack • "+mode,"Right-click for "+mode.next()+" · Next join",()->{
+                if(right)change("resource-pack.mode",mode.next().name());
             });
             button(43,SPYGLASS,"Live debug • "+(b.debug.contains(owner)?"ON":"OFF"),"Your shots, XP and loot rolls",()->{
                 if(!b.debug.add(owner))b.debug.remove(owner);

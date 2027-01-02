@@ -37,7 +37,9 @@ final class Details {
         return attribute("☠ "+number(n)+(count<5?"/"+number(Reaper.GATES[count]):"")+" Souls",LIGHT_PURPLE);
     }
     static Component gem(Gem g,int q,boolean grade){
-        return line((grade?Gem.QUALITY[q]+" ":"")+g.title()+" "+"◆".repeat(q+1),color(g))
+        var result=line(g.title(),color(g));
+        if(grade)result=result.append(text(" "+Gem.QUALITY[q],GRAY));
+        return result.append(text(" "+"◆".repeat(q+1),color(g)))
             .append(text("◇".repeat(3-q),DARK_GRAY));
     }
     static List<Component> lines(Sockets s){return lines(s,false);}

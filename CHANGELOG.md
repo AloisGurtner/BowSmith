@@ -1,5 +1,12 @@
 # BowSmith releases
 
+## v0.20.0 · Public beta
+
+- Show the gem name before the grey grade and colored diamonds.
+- Restore missing advancement announcements when allowed by the world rule. Preserve existing messages.
+- Add AUTO and EXTERNAL modes. Keep support for OPTIONAL, REQUIRED and DISABLED.
+- Continue using the 0.19.0 resource pack. 221 automated tests passed.
+
 ## v0.19.1 · Public beta
 
 - Refresh the vanilla recipe book after crafting or moving gems. Check the exact grade and Prism Gem cost, including ingredients in the grid. Unsupported servers use the vanilla estimate.

@@ -14,7 +14,15 @@ import static net.kyori.adventure.text.Component.text;
 
 final class PackManager implements Listener {
     static final UUID ID=UUID.fromString("6d43b18b-6249-43a7-b2a2-398f484037b2");
-    enum Mode { DISABLED, OPTIONAL, REQUIRED }
+    enum Mode {
+        AUTO, EXTERNAL, DISABLED, REQUIRED;
+        static Mode parse(String value){
+            String key=value.trim().toUpperCase(Locale.ROOT);
+            return key.equals("OPTIONAL")?AUTO:valueOf(key);
+        }
+        Mode next(){return values()[(ordinal()+1)%values().length];}
+    }
+    Mode mode=Mode.DISABLED;
     private final BowSmith plugin;
     private final Set<UUID> recent=new HashSet<>();
     private final String bundled;
@@ -53,7 +61,9 @@ final class PackManager implements Listener {
             }
         }catch(Exception ex){plugin.getLogger().warning("Could not add resource-pack section. Check config.yml.");}
     }
-    static boolean fillUrl(YamlConfiguration config,String url){
+    static boolean fillUrl(org.bukkit.configuration.ConfigurationSection config,String url){
+        String delivery=config.getString("resource-pack.mode","AUTO").trim();
+        if("EXTERNAL".equalsIgnoreCase(delivery))return false;
         // Only move stock URLs when the server uses the bundled checksum.
         String old=config.getString("resource-pack.url","").trim();
         String root="https://raw.githubusercontent.com/AloisGurtner/BowSmith/";
@@ -66,7 +76,7 @@ final class PackManager implements Listener {
         }
         // Respect explicit opt-outs, third-party URLs and custom checksums.
         if(url.isBlank() || !config.getString("resource-pack.url","").isBlank()
-            || !"OPTIONAL".equalsIgnoreCase(config.getString("resource-pack.mode","OPTIONAL").trim())
+            || !("OPTIONAL".equalsIgnoreCase(delivery)||"AUTO".equalsIgnoreCase(delivery))
             || !"auto".equalsIgnoreCase(config.getString("resource-pack.sha1","auto").trim()))return false;
         config.set("resource-pack.url",url);
         return true;
@@ -76,8 +86,9 @@ final class PackManager implements Listener {
         request=null;
         recent.clear();
         try{
-            Mode mode=Mode.valueOf(c.getString("resource-pack.mode","OPTIONAL").trim().toUpperCase(Locale.ROOT));
-            if(mode==Mode.DISABLED)return;
+            mode=Mode.DISABLED;
+            mode=Mode.parse(c.getString("resource-pack.mode","AUTO"));
+            if(mode==Mode.DISABLED || mode==Mode.EXTERNAL)return;
             String url=c.getString("resource-pack.url","").trim();
             if(url.isEmpty()){
                 plugin.getLogger().warning("Pack delivery inactive: set resource-pack.url and run /bow reload. Manual installation still works.");
@@ -101,7 +112,8 @@ final class PackManager implements Listener {
     @EventHandler public void join(PlayerJoinEvent event){send(event.getPlayer(),false);}
     void send(Player p,boolean manual){
         if(request==null){
-            if(manual)p.sendMessage("Server pack delivery is inactive. Ask the server owner for the BowSmith resource pack.");
+            if(manual && mode==Mode.EXTERNAL)p.sendMessage("The server manages BowSmith textures separately.");
+            else if(manual)p.sendMessage("Server pack delivery is inactive. Ask the server owner for the BowSmith resource pack.");
             return;
         }
         UUID id=p.getUniqueId();

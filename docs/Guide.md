@@ -1,4 +1,4 @@
-# BowSmith 0.19.1
+# BowSmith 0.20.0
 
 Existing servers keep their saved rates. To use the new legendary defaults, set treasure.sonic.target to 37, treasure.soul_reaper.target to 38 and treasure.void_walker.target to 39. Keep rolls at 12, 4 and 4 respectively. Direct percent overrides take priority.
 
@@ -6,7 +6,13 @@ A server-side Paper plugin for Java 25. No client mod is needed. Enable the matc
 
 ## Update
 
-Stop the server, back up your world and replace the old BowSmith JAR with `downloads/BowSmith-0.19.1.jar`. Keep your existing `config.yml`. The default configuration offers the 0.19.0 pack on join. Remove older local BowSmith packs to prevent conflicts. Restart with only one BowSmith JAR installed. Existing socket data stays on each bow. Old templates and gems receive English names and descriptions when they enter a player's inventory. Marked glass, stem and amethyst nodes convert to player heads on chunk load. The server caches loot probabilities at startup and refreshes them on `/bow reload`.
+Stop the server, back up your world and replace the old BowSmith JAR with `downloads/BowSmith-0.20.0.jar`. Keep your existing `config.yml`. The default configuration offers the 0.19.0 pack on join. Remove older local BowSmith packs to prevent conflicts. Restart with only one BowSmith JAR installed. Existing socket data stays on each bow. Old templates and gems receive English names and descriptions when they enter a player's inventory. Marked glass, stem and amethyst nodes convert to player heads on chunk load. The server caches loot probabilities at startup and refreshes them on `/bow reload`.
+
+### Changes in 0.20.0
+
+- Gem names come first, followed by the grey grade and colored diamonds. Compact bow lines still use diamonds alone for grade.
+- BowSmith restores missing advancement chat messages for completed goals when the world permits them. Check with `/gamerule minecraft:show_advancement_messages`. In a Survival test world, revoke only the test player's root with `/advancement revoke @s only bowsmith:progress/bowsmith`, then open the table. Expect one toast and one chat message. Reopening must stay silent.
+- Admin settings support external resource pack managers. Existing OPTIONAL configurations continue to work.
 
 ### Changes in 0.19.1
 
@@ -188,22 +194,24 @@ BowSmith templates use a brick with the vanilla upgrade template model. This rem
 
 ### Server resource pack
 
-Automatic delivery defaults to OPTIONAL. Keep the official URL and auto checksum together. Use DISABLED for manual installation. Avoid offering the same pack in server.properties. Use /bow reload after edits.
+Automatic delivery defaults to AUTO. Keep the official URL and auto checksum together. Use DISABLED for manual installation. Avoid offering the same pack in server.properties. Use /bow reload after edits.
 
 ```yaml
 resource-pack:
-  mode: OPTIONAL
+  mode: AUTO
   url: "https://raw.githubusercontent.com/AloisGurtner/BowSmith/702e733dacdf72bd6a306fe8b8a146d63ca9cf20/downloads/BowSmith-0.19.0-Resources.zip"
   sha1: auto
   prompt: "Enable BowSmith textures for bows, crystals and the Fletching Table?"
 ```
 
-- DISABLED leaves distribution to the player or another plugin.
-- OPTIONAL offers the pack on join. Players can decline. Client settings control whether a prompt is shown.
+- DISABLED leaves installation to individual players.
+- EXTERNAL delegates delivery to your server or pack plugin. BowSmith sends no request at login or via /bow pack and does not contact GitHub. Both inactive modes leave already loaded packs alone. Reconnect for a clean test.
+- To merge packs, back up both ZIPs, use the outer pack metadata for your client version and copy assets/bowsmith. Compare all remaining paths under assets, especially minecraft/items/bow.json, clock.json and dye models. Merge conflicting item dispatch rules with their original fallbacks. Never overwrite another pack blindly. Serve the merged ZIP through exactly one provider, update its checksum and reconnect. Verify ordinary bows, a trimmed bow, the table and crystal heads.
+- AUTO (legacy OPTIONAL) offers the pack on join. Players can decline. Client settings control whether a prompt is shown.
 - REQUIRED marks the request as mandatory. Players who reject it cannot stay connected.
 - Anyone can run `/bow pack` to retry. Set Server Resource Packs to Prompt or Enabled in the multiplayer server editor. A reload affects new connections and requests.
 - The pack stacks with existing server packs. Conflicting models still need merging. The finder uses a glinting clock and the help button uses a book when the pack is absent. Geode head skins require the pack.
-- The auto checksum is built into the plugin for the matching release. For repackaged or modified ZIPs set sha1 to the actual 40-character SHA-1 value. On Windows run `Get-FileHash .\BowSmith-0.17.0-Resources.zip -Algorithm SHA1`. The pack generator writes a SHA-1 file under dist. The published hash in src/main/resources/pack.sha1 stays pinned to the official ZIP.
+- The auto checksum is built into the plugin for the matching release. For repackaged or modified ZIPs set sha1 to the actual 40-character SHA-1 value. On Windows run `Get-FileHash .\BowSmith-0.19.0-Resources.zip -Algorithm SHA1`. The pack generator writes a SHA-1 file under dist. The published hash in src/main/resources/pack.sha1 stays pinned to the official ZIP.
 
 ## Broken Bow
 

@@ -204,7 +204,7 @@ final class Guide implements InventoryHolder {
         for(int i=0;i<4;i++){
             int q=i;
             inv.setItem(19+i*2,plugin.item(g.id(i)));
-            if(i<3)link(28+i*2,icon(CRAFTING_TABLE,"Craft "+Gem.QUALITY[i+1]+" "+g.title,"› Show the recipe"),()->upgrade(g,q));
+            if(i<3)link(28+i*2,icon(CRAFTING_TABLE,"Craft "+g.title+" "+Gem.QUALITY[i+1],"› Show the recipe"),()->upgrade(g,q));
         }
         inv.setItem(34,icon(NETHER_STAR,"Pristine","Maximum bonus. No penalty."));
         if(g==Gem.JADE || g==Gem.RUBY || g==Gem.AMBER)
